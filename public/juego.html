@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.66</span>
+                    <span id="app-version" class="app-version-badge">v0.0.67</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.66');
+        console.log('[Pedro] v0.0.67');
 
         let deck = [];
         let discard = [];
@@ -289,9 +289,8 @@
             if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
             if (typeof handStarted !== 'undefined') handStarted = false;
 
-            if (typeof initPlayers === 'function') {
-                initPlayers(clamped + 1);
-            } else if (Array.isArray(players)) {
+            const syncPlayers = () => {
+                if (!Array.isArray(players)) return;
                 const base = players[0] || { name: t('playerName'), hand: [] };
                 const nextPlayers = [base];
                 for (let i = 1; i <= clamped; i++) {
@@ -304,16 +303,16 @@
                 }
                 players.length = 0;
                 players.push(...nextPlayers);
-            }
+            };
 
-            if (typeof dealRound === 'function') {
-                dealRound();
-            }
-            if (typeof startIntegratedPeek === 'function') {
-                startIntegratedPeek(true);
-            }
+            if (typeof initPlayers === 'function') initPlayers(clamped + 1);
+            syncPlayers();
+            if (typeof dealRound === 'function') dealRound();
+            if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+            syncPlayers();
             if (typeof renderScores === 'function') renderScores();
             if (typeof render === 'function') render();
+            console.log('[Pedro] opponentCount:', clamped, 'players.length:', Array.isArray(players) ? players.length : -1);
         }
 
         function startIntegratedPeek(initial = false) {
