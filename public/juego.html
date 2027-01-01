@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.38</span>
+                    <span id="app-version" class="app-version-badge">v0.0.39</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -137,6 +137,7 @@
             swapCardsBlind,
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
+        import { loadLocale, t } from './js/i18n.js';
 
         let deck = [];
         let discard = [];
@@ -239,7 +240,48 @@
             handStarted = false;
             roundFinished = false;
             renderScores();
-            startIntegratedPeek(true);
+    
+        async function applyPedroLang(lang) {
+            const normalized = lang === 'en' ? 'en' : 'es';
+            document.documentElement.lang = normalized;
+            await loadLocale(normalized);
+            const setText = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
+            setText('draw-deck', 'drawDeck');
+            setText('draw-discard', 'drawDiscard');
+            setText('discard-btn', 'discardBtn');
+            setText('swap', 'swapBtn');
+            setText('pedro', 'pedroBtn');
+            setText('mirror-btn', 'mirrorBtn');
+            setText('view-scores', 'viewScores');
+            setText('clear-log', 'clearLog');
+            setText('new-game-btn', 'newGame');
+            setText('new-round-btn', 'newRound');
+            setText('next-ai', 'nextAi');
+            setText('close-modal', 'closeModal');
+            const coffeeLbl = document.querySelector('#btn-coffee .coffee-label');
+            if (coffeeLbl) coffeeLbl.textContent = t('coffeeBtn');
+            const deckLbl = document.querySelector('#deck .pile-label');
+            if (deckLbl) deckLbl.textContent = t('deckLabel');
+            const discLbl = document.querySelector('#discard .pile-label');
+            if (discLbl) discLbl.textContent = t('discardLabel');
+            const cookieTxt = document.querySelector('.cookie-banner-text');
+            if (cookieTxt) {
+                cookieTxt.firstChild && (cookieTxt.firstChild.textContent = t('cookieText') + ' ');
+            }
+            const btnAcc = document.getElementById('btn-cookie-accept');
+            const btnRej = document.getElementById('btn-cookie-reject');
+            const btnPol = document.getElementById('btn-cookie-policy');
+            if (btnAcc) btnAcc.textContent = t('cookieAccept');
+            if (btnRej) btnRej.textContent = t('cookieReject');
+            if (btnPol) btnPol.textContent = t('cookieMore');
+            players.forEach((p, idx) => {
+                p.name = idx === 0 ? t('playerName') : t('opponentName', { n: idx });
+            });
+            renderScores();
+            render();
+        }
+
+        applyPedroLang(langSelEl?.value || 'es').then(() => startIntegratedPeek(true));
         }
 
         function startIntegratedPeek(initial = false) {
@@ -275,7 +317,7 @@
                 const memory = Array.from({ length: count }, () => Array(4).fill(null));
                 const aiDiff = i === 0 ? null : (aiDifficulties[i - 1] || difficulty || 'normal');
                 if (i > 0) aiDifficulties[i - 1] = aiDiff;
-                players.push({ hand, name: i === 0 ? 'Vos' : `Oponente ${i}`, difficulty: aiDiff, memory });
+                players.push({ hand, name: i === 0 ? t('playerName') : t('opponentName', { n: i }), difficulty: aiDiff, memory });
                 if (i > 0) {
                     hand[0].known = hand[0].card;
                     hand[1].known = hand[1].card;
@@ -394,7 +436,7 @@
             }
 
             render();
-            messageEl.innerHTML = `<strong>Turno de ${players[currentPlayer].name}</strong>`;
+            messageEl.innerHTML = `<strong>${currentPlayer === 0 ? t('turnYours') : t('turnOther', { name: players[currentPlayer].name })}</strong>`;
             if (currentPlayer !== 0) {
                 if (debugCheckbox.checked && nextAiBtn) {
                     nextAiBtn.style.display = 'inline';
@@ -457,7 +499,7 @@
                 banner.id = 'peek-inline-banner';
                 banner.className = 'peek-inline-banner';
                 const remaining = Math.max(0, 2 - initialPeekCount);
-                banner.innerHTML = `<div><strong>Mirada inicial:</strong> elegí ${remaining} carta${remaining === 1 ? '' : 's'} de tu mano. Las cartas en gris son las que miraron los oponentes.</div>`;
+                banner.innerHTML = `<div><strong>${t('peekBannerPrefix')}</strong> ${t('peekBannerBody', { n: remaining, s: remaining === 1 ? '' : 's' })}</div>`;
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = initialPeekCount >= 2 ? 'Comenzar mano' : 'Saltar / Comenzar mano';
@@ -898,6 +940,7 @@
             if (!langSelEl) return;
             langSelEl.value = langSelEl.value === 'es' ? 'en' : 'es';
             syncInvertedLangFlagPedro();
+            applyPedroLang(langSelEl.value);
         });
 
         // --- Banner de cookies (copiado de Impostor) ---
