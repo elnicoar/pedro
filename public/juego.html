@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.9</span>
+        <span id="app-version">v0.0.10</span>
     </div>
 
     <div id="setup">
@@ -715,12 +715,19 @@
             if (cardsMatchRank(ownObj.card, topDiscard)) {
                 clearMirrorTimers();
                 mirrorWindowToken += 1;
-                const [removed] = players[0].hand.splice(selectedCard, 1);
+                const removedCard = ownObj.card;
+                players[0].hand[selectedCard] = null;
+                if (players[0].memory[0]) players[0].memory[0][selectedCard] = null;
                 discard.push(removedCard);
                 selectedCard = null;
                 if (players[0].hand.every((item) => !item || !item.card) && pedroCaller === null) {
                     pedroCaller = 0;
                     messageEl.innerHTML = '<div class="debug">¡Espejito! Te quedaste sin cartas y cantaste Pedro.</div>';
+                } else {
+                    messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removedCard} sobre ${topDiscard}.</div>`;
+                }
+                render();
+                scheduleAiMirrorWindow();
                 } else {
                     messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removedCard} sobre ${topDiscard}.</div>`;
                 }
