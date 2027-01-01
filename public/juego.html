@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.50</span>
+                    <span id="app-version" class="app-version-badge">v0.0.51</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.50');
+        console.log('[Pedro] v0.0.51');
 
         let deck = [];
         let discard = [];
@@ -965,6 +965,30 @@
         }
         globalThis.applyPedroLang = applyPedroLang;
         Promise.resolve(applyPedroLang(langSelEl?.value || 'es')).then(() => startIntegratedPeek(true));
+        window.__pedroDebug = () => ({
+            version: APP_VERSION,
+            currentPlayer,
+            initialPeekPhase,
+            handStarted,
+            roundFinished,
+            turnActionTaken,
+            pendingAbility,
+            drawnCard,
+            drawnFromDeck,
+            selectedCard,
+            pedroCaller,
+            pedroPendingFor,
+            deckCount: deck.length,
+            discardTop: discard[discard.length - 1] ?? null,
+            players: players.map((p, idx) => ({
+                idx,
+                name: p.name,
+                difficulty: p.difficulty,
+                hand: p.hand.map((c) => (c ? { card: c.card, viewed: c.viewed, known: c.known } : null)),
+            })),
+            history,
+            eventLog: eventLog.slice(-30),
+        });
     </script>
 </body>
 </html>
