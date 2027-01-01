@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.62</span>
+                    <span id="app-version" class="app-version-badge">v0.0.65</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.62');
+        console.log('[Pedro] v0.0.65');
 
         let deck = [];
         let discard = [];
@@ -837,7 +837,7 @@
             selectedCard = null;
             nextTurn();
         });
-        async () => {
+        document.getElementById('mirror-btn')?.addEventListener('click', async () => {
             const srcEl = document.querySelector('#players > div:first-child .grid .card.selected')
                 || document.querySelector('#players > div:first-child .grid .card');
             const dstEl = document.getElementById('discard-card');
