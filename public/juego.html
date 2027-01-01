@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.71</span>
+                    <span id="app-version" class="app-version-badge">v0.0.72</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.71');
+        console.log('[Pedro] v0.0.72');
 
         let deck = [];
         let discard = [];
@@ -293,31 +293,36 @@
                 if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
                 if (typeof handStarted !== 'undefined') handStarted = false;
 
-                const prevSnapshot = Array.isArray(players) ? players.slice() : [];
-                const buildPlayers = () => {
-                    if (!Array.isArray(players)) return;
-                    const base = prevSnapshot[0] || players[0] || { name: t('playerName'), hand: [] };
+                const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
+                const prevSnapshot = targetArr.slice();
+
+                const buildPlayers = (arr) => {
+                    const base = prevSnapshot[0] || arr[0] || { name: t('playerName'), hand: [] };
                     base.name = t('playerName');
                     const nextPlayers = [base];
                     for (let i = 1; i <= clamped; i++) {
-                        const prev = prevSnapshot[i] || players[i];
+                        const prev = prevSnapshot[i] || arr[i];
                         nextPlayers.push({
                             name: t('opponentName', { n: i }),
                             difficulty: prev?.difficulty || aiDifficulties?.[i - 1] || difficulty || 'normal',
                             hand: Array.from({ length: 4 }, () => ({ card: null, viewed: false, known: null })),
                         });
                     }
-                    players.length = 0;
-                    players.push(...nextPlayers);
+                    try {
+                        arr.length = 0;
+                        arr.push(...nextPlayers);
+                    } catch (_) {}
+                    if (arr.length !== nextPlayers.length) {
+                        globalThis.__pedroPlayers = nextPlayers;
+                        return nextPlayers;
+                    }
+                    globalThis.__pedroPlayers = arr;
+                    return arr;
                 };
 
-                buildPlayers();
+                let activePlayers = buildPlayers(targetArr);
                 if (typeof dealRound === 'function') dealRound();
-                if (Array.isArray(players) && players.length !== clamped + 1) {
-                    buildPlayers();
-                }
 
-                // Reparto garantizado de 2 barajas (104 cartas) para todos los jugadores
                 const suits = ['♠', '♥', '♦', '♣'];
                 const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
                 const fresh = [];
@@ -336,7 +341,8 @@
                     discard.length = 0;
                     if (deck.length) discard.push(deck.pop());
                 }
-                players.forEach((p) => {
+
+                activePlayers.forEach((p) => {
                     p.hand = Array.from({ length: 4 }, () => ({
                         card: deck.pop() || null,
                         viewed: false,
@@ -345,19 +351,22 @@
                 });
 
                 if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
-                players.forEach((p) => {
-                    if (!Array.isArray(p.hand) || p.hand.length !== 4 || p.hand.some((c) => !c || !c.card)) {
-                        p.hand = Array.from({ length: 4 }, () => ({
-                            card: deck.pop() || null,
-                            viewed: false,
-                            known: null,
-                        }));
-                    }
-                });
+                if (Array.isArray(players) && players.length !== clamped + 1) {
+                    activePlayers = buildPlayers(players);
+                    activePlayers.forEach((p) => {
+                        if (!Array.isArray(p.hand) || p.hand.length !== 4 || p.hand.some((c) => !c || !c.card)) {
+                            p.hand = Array.from({ length: 4 }, () => ({
+                                card: deck.pop() || null,
+                                viewed: false,
+                                known: null,
+                            }));
+                        }
+                    });
+                }
 
                 if (typeof renderScores === 'function') renderScores();
                 if (typeof render === 'function') render();
-                console.log('[Pedro] opponentCount:', clamped, 'players:', players.map((p) => p.name));
+                console.log('[Pedro] opponentCount:', clamped, 'players:', activePlayers.map((p) => p.name), 'ext:', Boolean(globalThis.__pedroPlayers));
             } finally {
                 __changingOpponentCount = false;
             }
