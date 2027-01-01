@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.70</span>
+                    <span id="app-version" class="app-version-badge">v0.0.71</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.70');
+        console.log('[Pedro] v0.0.71');
 
         let deck = [];
         let discard = [];
@@ -316,37 +316,45 @@
                 if (Array.isArray(players) && players.length !== clamped + 1) {
                     buildPlayers();
                 }
-                if (Array.isArray(players) && players.some((p) => p.hand.some((c) => !c || !c.card))) {
-                    const suits = ['♠', '♥', '♦', '♣'];
-                    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-                    const fresh = [];
-                    for (let d = 0; d < 2; d++) {
-                        for (const s of suits) for (const r of ranks) fresh.push(`${r}${s}`);
-                    }
-                    for (let i = fresh.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
-                    }
-                    if (typeof deck !== 'undefined' && Array.isArray(deck)) {
-                        deck.length = 0;
-                        deck.push(...fresh);
-                    }
-                    if (typeof discard !== 'undefined' && Array.isArray(discard)) {
-                        discard.length = 0;
-                        if (deck.length) discard.push(deck.pop());
-                    }
-                    players.forEach((p) => {
+
+                // Reparto garantizado de 2 barajas (104 cartas) para todos los jugadores
+                const suits = ['♠', '♥', '♦', '♣'];
+                const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+                const fresh = [];
+                for (let d = 0; d < 2; d++) {
+                    for (const s of suits) for (const r of ranks) fresh.push(`${r}${s}`);
+                }
+                for (let i = fresh.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+                }
+                if (typeof deck !== 'undefined' && Array.isArray(deck)) {
+                    deck.length = 0;
+                    deck.push(...fresh);
+                }
+                if (typeof discard !== 'undefined' && Array.isArray(discard)) {
+                    discard.length = 0;
+                    if (deck.length) discard.push(deck.pop());
+                }
+                players.forEach((p) => {
+                    p.hand = Array.from({ length: 4 }, () => ({
+                        card: deck.pop() || null,
+                        viewed: false,
+                        known: null,
+                    }));
+                });
+
+                if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+                players.forEach((p) => {
+                    if (!Array.isArray(p.hand) || p.hand.length !== 4 || p.hand.some((c) => !c || !c.card)) {
                         p.hand = Array.from({ length: 4 }, () => ({
                             card: deck.pop() || null,
                             viewed: false,
                             known: null,
                         }));
-                    });
-                }
-                if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
-                if (Array.isArray(players) && players.length !== clamped + 1) {
-                    buildPlayers();
-                }
+                    }
+                });
+
                 if (typeof renderScores === 'function') renderScores();
                 if (typeof render === 'function') render();
                 console.log('[Pedro] opponentCount:', clamped, 'players:', players.map((p) => p.name));
