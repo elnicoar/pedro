@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.49</span>
+                    <span id="app-version" class="app-version-badge">v0.0.50</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.49');
+        console.log('[Pedro] v0.0.50');
 
         let deck = [];
         let discard = [];
@@ -241,7 +241,6 @@
             handStarted = false;
             roundFinished = false;
             renderScores();
-        Promise.resolve(globalThis.applyPedroLang(langSelEl?.value || 'es')).then(() => startIntegratedPeek(true));
         }
 
         function startIntegratedPeek(initial = false) {
