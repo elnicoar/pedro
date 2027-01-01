@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.1</span>
+        <span id="app-version">v0.0.3</span>
     </div>
 
     <div id="setup">
@@ -50,6 +50,7 @@
             <button id="pedro" type="button">Cantar Pedro</button>
             <button id="mirror-btn" type="button">Espejito</button>
             <button id="view-scores" type="button">Ver Puntajes</button>
+            <button id="clear-log" type="button">Limpiar log</button>
             <button id="next-ai" type="button">Siguiente Movimiento AI</button>
             <div id="message"></div>
         </div>
@@ -132,6 +133,9 @@
         }
 
         closeModal.addEventListener('click', hideModal);
+        document.getElementById('clear-log').addEventListener('click', () => {
+            messageEl.innerHTML = '';
+        });
         viewScoresBtn.addEventListener('click', () => {
             showModal(document.getElementById('scores').innerHTML);
         });
@@ -523,6 +527,10 @@
                 playersDiv.appendChild(div);
             });
 
+            const pedroBtn = document.getElementById('pedro');
+            if (pedroBtn) {
+                pedroBtn.disabled = pedroCaller !== null || pedroPendingFor === 0;
+            }
             document.getElementById('deck-count').textContent = deck.length;
             const top = discard[discard.length - 1] || 'Vacío';
             const topSpan = document.getElementById('discard-top');
