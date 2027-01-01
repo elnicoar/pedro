@@ -976,7 +976,7 @@ header .brand h1 {
 .pile-card.deck-pile,
 .flying-card.face-down {
   background-color: #3730a3 !important;
-  background-image: url('./assets/card-back-purple.svg') !important;
+  background-image: url('../assets/card-back-purple.svg') !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;

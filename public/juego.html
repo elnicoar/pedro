@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.57</span>
+                    <span id="app-version" class="app-version-badge">v0.0.58</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.57');
+        console.log('[Pedro] v0.0.58');
 
         let deck = [];
         let discard = [];
@@ -264,9 +264,9 @@
         }
 
         function changeOpponentCount(nextCount) {
-            if (handStarted) return;
+            if (typeof handStarted !== 'undefined' && handStarted) return;
             const clamped = Math.max(1, Math.min(5, Number(nextCount) || 1));
-            opponentCount = clamped;
+            globalThis.pedroOpponentCount = clamped;
             if (Array.isArray(aiDifficulties)) {
                 while (aiDifficulties.length < clamped) aiDifficulties.push(difficulty || 'normal');
                 aiDifficulties.length = clamped;
@@ -276,6 +276,19 @@
             roundFinished = false;
             if (typeof initPlayers === 'function') {
                 initPlayers(clamped + 1);
+            } else if (Array.isArray(players)) {
+                const base = players[0] || { name: t('playerName'), hand: [] };
+                const nextPlayers = [base];
+                for (let i = 1; i <= clamped; i++) {
+                    const prev = players[i];
+                    nextPlayers.push({
+                        name: t('opponentName', { n: i }),
+                        difficulty: prev?.difficulty || aiDifficulties?.[i - 1] || difficulty || 'normal',
+                        hand: Array.from({ length: 4 }, () => ({ card: null, viewed: false, known: null })),
+                    });
+                }
+                players.length = 0;
+                players.push(...nextPlayers);
             }
             if (typeof renderScores === 'function') renderScores();
             if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
@@ -505,7 +518,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: '0.0.57',
+                version: '0.0.58',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
