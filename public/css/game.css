@@ -224,3 +224,50 @@ th, td {
 .card.card-flip .card-face.front {
   transform: rotateY(180deg);
 }
+#peek-grid .card {
+  border: none;
+  background: transparent;
+  overflow: visible;
+  perspective: 1000px;
+}
+
+#peek-grid .card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: rotateY(0deg);
+  cursor: pointer;
+}
+
+#peek-grid .card.flipped .card-flip-inner {
+  transform: rotateY(180deg);
+}
+
+#peek-grid .card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid #222;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  pointer-events: none;
+}
+
+#peek-grid .card-face.back {
+  background: #1d4ed8;
+  color: #e2e8f0;
+  transform: rotateY(0deg);
+}
+
+#peek-grid .card-face.front {
+  background: #fff;
+  transform: rotateY(180deg);
+}

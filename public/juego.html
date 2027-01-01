@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.7</span>
+        <span id="app-version">v0.0.8</span>
     </div>
 
     <div id="setup">
@@ -255,27 +255,26 @@
                 cardDiv.appendChild(inner);
 
                 cardDiv.addEventListener('click', () => {
-                    if (peekFlipped.has(idx)) {
-                        peekFlipped.delete(idx);
-                        renderPeek();
-                        return;
-                    }
-                    if (!peekUsed.has(idx) && peekUsed.size >= 2) {
-                        if (status) status.textContent = 'Ya usaste tus 2 miradas iniciales. No podés espiar otra carta.';
+                    if (peekFlipped.has(idx)) return;
+                    if (peekUsed.size >= 2) {
+                        if (status) status.textContent = 'Ya usaste tus 2 miradas iniciales. Tocá Iniciar Juego.';
                         return;
                     }
                     peekUsed.add(idx);
                     peekFlipped.add(idx);
                     item.viewed = true;
                     item.known = item.card;
-                    renderPeek();
+                    cardDiv.classList.add('flipped');
+                    if (status) {
+                        status.textContent = `Miradas usadas: ${peekUsed.size} / 2 (quedan boca arriba hasta iniciar)`;
+                    }
                 });
 
                 grid.appendChild(cardDiv);
             });
 
             if (status) {
-                status.textContent = `Miradas usadas: ${peekUsed.size} / 2 (podés tapar o volver a ver esas 2)`;
+                status.textContent = `Miradas usadas: ${peekUsed.size} / 2 (tocá hasta 2 cartas para revelar)`;
             }
         }
 
