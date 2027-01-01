@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.86</span>
+                    <span id="app-version" class="app-version-badge">v0.0.87</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.86');
+        console.log('[Pedro] v0.0.87');
 
         let deck = [];
         let discard = [];
@@ -339,12 +339,9 @@
                 if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
                 if (typeof handStarted !== 'undefined') handStarted = false;
                 currentPlayer = 0;
-                turnActionTaken = false;
                 drawnCard = null;
                 pendingAbility = null;
                 globalThis.__pedroBlockAiUntilUser = true;
-                if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }, delay);
-                }
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 
                 const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
@@ -375,54 +372,19 @@
                 };
 
                 let activePlayers = buildPlayers(targetArr);
-                if (typeof dealRound === 'function') dealRound();
-
-                const suits = ['♠', '♥', '♦', '♣'];
-                const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-                const fresh = [];
-                for (let d = 0; d < 2; d++) {
-                    for (const s of suits) for (const r of ranks) fresh.push(`${r}${s}`);
-                }
-                for (let i = fresh.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
-                }
-                if (typeof deck !== 'undefined' && Array.isArray(deck)) {
-                    deck.length = 0;
-                    deck.push(...fresh);
-                }
-                if (typeof discard !== 'undefined' && Array.isArray(discard)) {
-                    discard.length = 0;
-                    if (deck.length) discard.push(deck.pop());
-                }
-
-                activePlayers.forEach((p) => {
-                    p.hand = Array.from({ length: 4 }, () => ({
-                        card: deck.pop() || null,
-                        viewed: false,
-                        known: null,
-                    }));
-                });
-
                 if (typeof totalPlayers !== 'undefined') totalPlayers = clamped + 1;
                 if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+
                 if (Array.isArray(players) && players.length !== clamped + 1) {
                     activePlayers = buildPlayers(players);
-                    activePlayers.forEach((p) => {
-                        if (!Array.isArray(p.hand) || p.hand.length !== 4 || p.hand.some((c) => !c || !c.card)) {
-                            p.hand = Array.from({ length: 4 }, () => ({
-                                card: deck.pop() || null,
-                                viewed: false,
-                                known: null,
-                            }));
-                        }
-                    });
+                } else if (Array.isArray(players)) {
+                    activePlayers = players;
                 }
 
+                activePlayers.forEach((p, idx) => { if (idx >= 1) pickRandomAiPeeks(p); });
+                currentPlayer = 0;
                 if (typeof renderScores === 'function') renderScores();
                 if (typeof render === 'function') render();
-                activePlayers.forEach((p, idx) => { if (idx >= 1) pickRandomAiPeeks(p); });
-                if (typeof currentPlayer !== 'undefined') currentPlayer = 0;
                 console.log('[Pedro] opponentCount:', clamped, 'players:', activePlayers.map((p) => p.name), 'ext:', Boolean(globalThis.__pedroPlayers));
             } finally {
                 __changingOpponentCount = false;
@@ -1344,7 +1306,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.86', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.87', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
