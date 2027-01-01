@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.87</span>
+                    <span id="app-version" class="app-version-badge">v0.0.88</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.87');
+        console.log('[Pedro] v0.0.88');
 
         let deck = [];
         let discard = [];
@@ -1271,7 +1271,16 @@
                 ensureAllPosLabels();
                 if (Object.keys(summary).length) {
                     console.log('[Pedro] aiPeeks:', summary);
-        if (typeof handStarted !== 'undefined' && handStarted) {
+        if (typeof currentPlayer !== 'undefined' && currentPlayer === 0 && !turnActionTaken && !drawnCard) {
+                const msgNode = document.getElementById('message');
+                if (msgNode && typeof t === 'function') {
+                    const txt = msgNode.textContent || '';
+                    if (/Oponente|descarta|pensando|roba/i.test(txt)) {
+                        msgNode.innerHTML = `<strong>${t('turnYours')}</strong>`;
+                    }
+                }
+            }
+            if (typeof handStarted !== 'undefined' && handStarted) {
             document.querySelectorAll('.card.ai-peeked-gray').forEach((el) => el.classList.remove('ai-peeked-gray'));
         }
 
@@ -1306,7 +1315,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.87', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.88', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
