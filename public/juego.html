@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.69</span>
+                    <span id="app-version" class="app-version-badge">v0.0.70</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.69');
+        console.log('[Pedro] v0.0.70');
 
         let deck = [];
         let discard = [];
@@ -293,12 +293,14 @@
                 if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
                 if (typeof handStarted !== 'undefined') handStarted = false;
 
-                const syncPlayers = () => {
+                const prevSnapshot = Array.isArray(players) ? players.slice() : [];
+                const buildPlayers = () => {
                     if (!Array.isArray(players)) return;
-                    const base = players[0] || { name: t('playerName'), hand: [] };
+                    const base = prevSnapshot[0] || players[0] || { name: t('playerName'), hand: [] };
+                    base.name = t('playerName');
                     const nextPlayers = [base];
                     for (let i = 1; i <= clamped; i++) {
-                        const prev = players[i];
+                        const prev = prevSnapshot[i] || players[i];
                         nextPlayers.push({
                             name: t('opponentName', { n: i }),
                             difficulty: prev?.difficulty || aiDifficulties?.[i - 1] || difficulty || 'normal',
@@ -309,9 +311,11 @@
                     players.push(...nextPlayers);
                 };
 
-                if (typeof initPlayers === 'function') initPlayers(clamped + 1);
-                syncPlayers();
+                buildPlayers();
                 if (typeof dealRound === 'function') dealRound();
+                if (Array.isArray(players) && players.length !== clamped + 1) {
+                    buildPlayers();
+                }
                 if (Array.isArray(players) && players.some((p) => p.hand.some((c) => !c || !c.card))) {
                     const suits = ['♠', '♥', '♦', '♣'];
                     const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -340,9 +344,12 @@
                     });
                 }
                 if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+                if (Array.isArray(players) && players.length !== clamped + 1) {
+                    buildPlayers();
+                }
                 if (typeof renderScores === 'function') renderScores();
                 if (typeof render === 'function') render();
-                console.log('[Pedro] opponentCount:', clamped, 'players.length:', Array.isArray(players) ? players.length : -1);
+                console.log('[Pedro] opponentCount:', clamped, 'players:', players.map((p) => p.name));
             } finally {
                 __changingOpponentCount = false;
             }
