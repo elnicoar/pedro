@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.36</span>
+                    <span id="app-version" class="app-version-badge">v0.0.37</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -43,31 +43,34 @@
         </header>
 
         <div id="game">
-            <div id="actions">
-                <div class="table-piles">
-                    <div class="pile-slot" id="deck">
+            <div id="actions" class="actions-layout" style="display:none;">
+                <div class="piles-column">
+                    <div class="pile-column" id="deck">
                         <span class="pile-label">Mazo</span>
                         <div class="pile-card deck-pile" id="deck-card"><span id="deck-count">0</span></div>
+                        <span class="pile-subcount" id="deck-subcount">0 cartas</span>
+                        <button id="draw-deck" type="button">Robar del Mazo</button>
                     </div>
-                    <div class="pile-slot" id="discard">
+                    <div class="pile-column" id="discard">
                         <span class="pile-label">Pozo</span>
                         <div class="pile-card discard-pile empty" id="discard-card"><span id="discard-top">Vacío</span></div>
-                        <span class="pile-count-badge" id="discard-count">0</span>
+                        <span class="pile-subcount" id="discard-count">0 cartas</span>
+                        <button id="draw-discard" type="button">Robar del Pozo</button>
                     </div>
                 </div>
-                <button id="draw-deck" type="button">Robar del Mazo</button>
-                <button id="draw-discard" type="button">Robar del Pozo</button>
-                <button id="discard-btn" type="button">Descartar</button>
-                <button id="swap" type="button">Cambiar</button>
-                <button id="pedro" type="button">Cantar Pedro</button>
-                <button id="mirror-btn" type="button">Espejito</button>
-                <button id="view-scores" type="button">Ver Puntajes</button>
-                <button id="clear-log" type="button">Limpiar log</button>
-                <button id="new-game-btn" type="button">Nueva partida</button>
-                <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
-                <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
-                <button id="next-ai" type="button">Siguiente Movimiento AI</button>
-                <div id="message"></div>
+                <div class="actions-toolbar-right">
+                    <button id="discard-btn" type="button">Descartar</button>
+                    <button id="swap" type="button">Cambiar</button>
+                    <button id="pedro" type="button">Cantar Pedro</button>
+                    <button id="mirror-btn" type="button">Espejito</button>
+                    <button id="view-scores" type="button">Ver Puntajes</button>
+                    <button id="clear-log" type="button">Limpiar log</button>
+                    <button id="new-game-btn" type="button">Nueva partida</button>
+                    <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
+                    <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
+                    <button id="next-ai" type="button">Siguiente Movimiento AI</button>
+                    <div id="message"></div>
+                </div>
             </div>
             <div id="players"></div>
             <div id="scores"></div>
@@ -84,7 +87,8 @@
                     <button type="button" id="btn-close-modal-x" class="help-close-btn" aria-label="Cerrar">×</button>
                 </div>
                 <div id="pedro-modal-anchors" class="help-index" style="display:none;">
-                    <button type="button" data-anchor="sec-ayuda">Ayuda</button>
+                    <button type="button" data-anchor="sec-reglamento">Reglamento</button>
+                    <button type="button" data-anchor="sec-gameplay">Gameplay</button>
                     <button type="button" data-anchor="sec-privacidad">Privacidad y cookies</button>
                 </div>
                 <div id="modal-content"></div>
@@ -435,6 +439,8 @@
 
         function render() {
             document.getElementById('peek-inline-banner')?.remove();
+            const actionsEl = document.getElementById('actions');
+            if (actionsEl) actionsEl.style.display = initialPeekPhase ? 'none' : 'flex';
             if (initialPeekPhase) {
                 const gameEl = document.getElementById('game');
                 const banner = document.createElement('div');
@@ -543,6 +549,8 @@
 
             const deckCardEl = document.getElementById('deck-card');
             document.getElementById('deck-count').textContent = deck.length;
+            const deckSubEl = document.getElementById('deck-subcount');
+            if (deckSubEl) deckSubEl.textContent = `${deck.length} carta${deck.length === 1 ? '' : 's'}`;
             if (deckCardEl) {
                 const deckLayers = Math.min(8, Math.ceil(deck.length / 13));
                 const ds = [];
@@ -726,7 +734,33 @@
             showModal('<p>Cargando reglamento...</p>', { title: 'Ayuda', showAnchors: true });
             const h = await loadHelpRulesHtml();
             const combined = `
-                <section id="sec-ayuda" class="help-section">${h}</section>
+                <section id="sec-reglamento" class="help-section">
+                    <h4>Reglamento</h4>
+                    ${h}
+                </section>
+                <section id="sec-gameplay" class="help-section">
+                    <h4>Gameplay</h4>
+                    <div class="help-gameplay-step">
+                        <h5>1. Mirada inicial</h5>
+                        <p>Elegí hasta 2 cartas de tu mano para memorizarlas antes de empezar. Las cartas grises de los oponentes indican las que miró la IA.</p>
+                    </div>
+                    <div class="help-gameplay-step">
+                        <h5>2. Robar</h5>
+                        <p>En tu turno, robá una carta del <strong>Mazo</strong> (boca abajo) o del <strong>Pozo</strong> (última descartada).</p>
+                    </div>
+                    <div class="help-gameplay-step">
+                        <h5>3. Cambiar o descartar</h5>
+                        <p>Cambiala por una carta de tu mano o descartala. Si descartás 7, 8 o 9 del mazo, activás su habilidad especial.</p>
+                    </div>
+                    <div class="help-gameplay-step">
+                        <h5>4. Espejito</h5>
+                        <p>Si tenés una carta del mismo rango que la cima del pozo, seleccionála y tocá <strong>Espejito</strong> para quitártela (o recibir +1 carta si fallás).</p>
+                    </div>
+                    <div class="help-gameplay-step">
+                        <h5>5. Cantar Pedro</h5>
+                        <p>Cerrá la mano cuando creas tener el menor puntaje. Al final se suman los valores (Q♠ vale 0).</p>
+                    </div>
+                </section>
                 <section id="sec-privacidad" class="help-section">
                     <h4>Privacidad y cookies</h4>
                     <p>Usamos almacenamiento local para guardar tu preferencia de consentimiento y configuración de la partida.</p>
