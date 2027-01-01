@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.54</span>
+                    <span id="app-version" class="app-version-badge">v0.0.55</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.54');
+        console.log('[Pedro] v0.0.55');
 
         let deck = [];
         let discard = [];
@@ -498,7 +498,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: '0.0.54',
+                version: '0.0.55',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
