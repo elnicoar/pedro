@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.8</span>
+        <span id="app-version">v0.0.9</span>
     </div>
 
     <div id="setup">
@@ -165,6 +165,7 @@
             for (let aiIdx = 1; aiIdx < players.length; aiIdx += 1) {
                 const p = players[aiIdx];
                 const matchIdx = p.hand.findIndex((c, cIdx) => {
+                    if (!c || !c.card) return false;
                     const known = c.known || p.memory[aiIdx]?.[cIdx];
                     return known && cardsMatchRank(known, topDiscard);
                 });
@@ -178,14 +179,16 @@
                     if (!candidate || !currentTop) return;
 
                     if (cardsMatchRank(candidate.card, currentTop)) {
-                        const [removed] = p.hand.splice(matchIdx, 1);
-                        discard.push(removed.card);
+                        const removedCard = candidate.card;
+                        p.hand[matchIdx] = null;
+                        if (p.memory[aiIdx]) p.memory[aiIdx][matchIdx] = null;
+                        discard.push(removedCard);
                         clearMirrorTimers();
-                        if (p.hand.length === 0 && pedroCaller === null) {
+                        if (p.hand.every((item) => !item || !item.card) && pedroCaller === null) {
                             pedroCaller = aiIdx;
                             messageEl.innerHTML = `<div class="debug">¡Espejito de ${p.name}! Se quedó sin cartas y cantó Pedro.</div>`;
                         } else {
-                            messageEl.innerHTML = `<div class="debug">¡Espejito de ${p.name}! Tiró ${removed.card} sobre ${currentTop}.</div>`;
+                            messageEl.innerHTML = `<div class="debug">¡Espejito de ${p.name}! Tiró ${removedCard} sobre ${currentTop}.</div>`;
                         }
                         render();
                         scheduleAiMirrorWindow();
@@ -480,6 +483,7 @@
             let oldVal = null;
 
             p.hand.forEach((c, idx) => {
+                if (!c || !c.card) return;
                 const val = c.known !== null ? getCardValue(c.known) : Math.random() * 13 + 1;
                 if (val > maxKnownVal && val > drawnVal) {
                     maxKnownVal = val;
@@ -541,6 +545,17 @@
                     const col = cIdx % 2;
                     const posLabel = POSITIONS[row]?.[col] ?? `P${cIdx + 1}`;
                     const cardDiv = document.createElement('div');
+
+                    if (!c || !c.card) {
+                        cardDiv.className = 'card empty';
+                        const label = document.createElement('div');
+                        label.className = 'pos-label';
+                        label.textContent = `${posLabel} · vacío`;
+                        cardDiv.appendChild(label);
+                        grid.appendChild(cardDiv);
+                        return;
+                    }
+
                     const isSelected = idx === 0 && selectedCard === cIdx;
                     const isPeeked = temporaryPeek && temporaryPeek.playerIdx === idx && temporaryPeek.cardIdx === cIdx;
                     const showFace = debug || isPeeked;
@@ -701,13 +716,13 @@
                 clearMirrorTimers();
                 mirrorWindowToken += 1;
                 const [removed] = players[0].hand.splice(selectedCard, 1);
-                discard.push(removed.card);
+                discard.push(removedCard);
                 selectedCard = null;
-                if (players[0].hand.length === 0 && pedroCaller === null) {
+                if (players[0].hand.every((item) => !item || !item.card) && pedroCaller === null) {
                     pedroCaller = 0;
                     messageEl.innerHTML = '<div class="debug">¡Espejito! Te quedaste sin cartas y cantaste Pedro.</div>';
                 } else {
-                    messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removed.card} sobre ${topDiscard}.</div>`;
+                    messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removedCard} sobre ${topDiscard}.</div>`;
                 }
                 render();
                 scheduleAiMirrorWindow();

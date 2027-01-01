@@ -271,3 +271,13 @@ th, td {
   background: #fff;
   transform: rotateY(180deg);
 }
+
+.card.empty {
+  background: transparent;
+  border: 2px dashed #94a3b8;
+  color: #64748b;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+  outline: none;
+}

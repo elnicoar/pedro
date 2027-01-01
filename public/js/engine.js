@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.0.8';
+export const APP_VERSION = '0.0.9';
 
 export const SUITS = ['♥', '♦', '♣', '♠'];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -66,7 +66,7 @@ export function refillDeckFromDiscard(deck, discard) {
 }
 
 export function calculateHandScore(hand) {
-  return hand.reduce((sum, item) => sum + getCardValue(item.card), 0);
+  return hand.reduce((sum, item) => (item && item.card ? sum + getCardValue(item.card) : sum), 0);
 }
 
 export function scoreHandEnd(players, cantorIdx) {
@@ -75,10 +75,10 @@ export function scoreHandEnd(players, cantorIdx) {
   const otherScores = rawScores.filter((_, i) => i !== cantorIdx);
   const minOther = otherScores.length ? Math.min(...otherScores) : Infinity;
   const cantorRaw = rawScores[cantorIdx];
-  const cantorHandLen = players[cantorIdx].hand.length;
+  const remainingCards = players[cantorIdx].hand.filter((item) => item && item.card).length;
 
   let detail = `${cantorRaw}`;
-  if (cantorHandLen === 0) {
+  if (remainingCards === 0) {
     adjusted[cantorIdx] = -30;
     detail += ' → -30';
   } else if (cantorRaw < minOther) {
@@ -96,10 +96,14 @@ export function scoreHandEnd(players, cantorIdx) {
 export function applyPenaltyCard(players, playerIdx, card) {
   const target = players[playerIdx];
   if (!target || !card) return false;
-  target.hand.push({ card, viewed: false, known: null });
-  const newIdx = target.hand.length - 1;
+  const emptyIdx = target.hand.findIndex((item) => !item || !item.card);
+  const slotIdx = emptyIdx !== -1 ? emptyIdx : target.hand.length;
+  target.hand[slotIdx] = { card, viewed: false, known: null };
   for (let i = 0; i < players.length; i += 1) {
-    players[i].memory[playerIdx][newIdx] = null;
+    if (!Array.isArray(players[i].memory[playerIdx])) {
+      players[i].memory[playerIdx] = [];
+    }
+    players[i].memory[playerIdx][slotIdx] = null;
   }
   return true;
 }
