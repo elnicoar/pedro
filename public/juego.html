@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.14</span>
+        <span id="app-version">v0.0.15</span>
     </div>
 
     <div id="setup">
@@ -51,6 +51,7 @@
             <button id="mirror-btn" type="button">Espejito</button>
             <button id="view-scores" type="button">Ver Puntajes</button>
             <button id="clear-log" type="button">Limpiar log</button>
+            <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
             <button id="next-ai" type="button">Siguiente Movimiento AI</button>
             <div id="message"></div>
         </div>
@@ -134,6 +135,45 @@
         }
 
         closeModal.addEventListener('click', hideModal);
+        document.getElementById('copy-debug-btn').addEventListener('click', async () => {
+            const payload = {
+                version: APP_VERSION,
+                timestamp: new Date().toISOString(),
+                state: {
+                    currentPlayer,
+                    selectedCard,
+                    drawnCard,
+                    drawnFromDeck,
+                    pendingAbility,
+                    pedroCaller,
+                    pedroPendingFor,
+                    mirrorWindowToken,
+                    deckCount: deck.length,
+                    discardTop: discard[discard.length - 1] ?? null,
+                    discardLength: discard.length,
+                },
+                history,
+                players: players.map((p) => ({
+                    name: p.name,
+                    hand: p.hand.map((c) => (c ? { card: c.card, viewed: c.viewed, known: c.known } : null)),
+                    memory: p.memory,
+                })),
+                messageLogHtml: messageEl.innerHTML,
+            };
+            const text = JSON.stringify(payload, null, 2);
+            try {
+                await navigator.clipboard.writeText(text);
+                messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados al portapapeles.</div>';
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados (fallback).</div>';
+            }
+        });
         document.getElementById('clear-log').addEventListener('click', () => {
             messageEl.innerHTML = '';
         });
@@ -616,7 +656,9 @@
 
             const pedroBtn = document.getElementById('pedro');
             if (pedroBtn) {
-                pedroBtn.disabled = pedroCaller !== null || pedroPendingFor === 0;
+                const canCloseOwnPedro = pedroCaller === 0 && currentPlayer === 0 && !drawnCard && !pendingAbility;
+                pedroBtn.disabled = (pedroCaller !== null && !canCloseOwnPedro) || pedroPendingFor === 0;
+                pedroBtn.textContent = canCloseOwnPedro ? 'Cerrar Pedro' : 'Cantar Pedro';
             }
             document.getElementById('deck-count').textContent = deck.length;
             const top = discard[discard.length - 1] || 'Vacío';
@@ -778,6 +820,10 @@
         });
 
         document.getElementById('pedro').addEventListener('click', () => {
+            if (pedroCaller === 0 && currentPlayer === 0 && !drawnCard && !pendingAbility) {
+                finalizeHand(0);
+                return;
+            }
             if (pedroCaller !== null) return;
             if (currentPlayer !== 0) {
                 pedroPendingFor = 0;
@@ -790,7 +836,10 @@
         });
 
         debugCheckbox.addEventListener('change', () => {
-            document.getElementById('difficulty-label').style.display = debugCheckbox.checked ? 'inline' : 'none';
+            const isDbg = debugCheckbox.checked;
+            document.getElementById('difficulty-label').style.display = isDbg ? 'inline' : 'none';
+            const copyBtn = document.getElementById('copy-debug-btn');
+            if (copyBtn) copyBtn.style.display = isDbg ? 'inline-block' : 'none';
             render();
         });
         difficultySelect.addEventListener('change', () => { difficulty = difficultySelect.value; });
