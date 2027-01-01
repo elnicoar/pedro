@@ -1,5 +1,17 @@
 /* Base estética unificada con Impostor */
 :root {
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --danger: #e11d48;
+  --success: #059669;
+  --surface: #f3f4f6;
+  --border: #e5e7eb;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --radius: 16px;
   --card-back-bg: url('../assets/card-back-purple.svg') center / cover no-repeat;
 }
 

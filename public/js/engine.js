@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.0.58';
+export const APP_VERSION = '0.0.59';
 
 export const SUITS = ['♥', '♦', '♣', '♠'];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
