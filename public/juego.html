@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.20</span>
+        <span id="app-version">v0.0.21</span>
     </div>
 
     <div id="setup">
@@ -860,12 +860,21 @@
         });
 
         document.getElementById('swap').addEventListener('click', () => {
-            if (!drawnCard || selectedCard === null || currentPlayer !== 0) return;
-            const old = players[0].hand[selectedCard].card;
-            players[0].hand[selectedCard].card = drawnCard;
-            players[0].hand[selectedCard].known = drawnCard;
+            if (!drawnCard || selectedCard === null || currentPlayer !== 0) {
+                messageEl.innerHTML += '<div class="debug">[INFO] Para Cambiar necesitás una carta robada y una carta tuya seleccionada.</div>';
+                return;
+            }
+            const targetSlot = players[0].hand[selectedCard];
+            if (!targetSlot || !targetSlot.card) {
+                messageEl.innerHTML += '<div class="debug">[INFO] No podés cambiar sobre un hueco vacío.</div>';
+                return;
+            }
+            const old = targetSlot.card;
+            targetSlot.card = drawnCard;
+            targetSlot.known = drawnCard;
             discard.push(old);
             lastSwapped = { player: 0, pos: selectedCard, val: drawnCard };
+            logEvent('swap', `Vos cambiaste ${old} por ${drawnCard} en slot ${selectedCard}`);
             drawnCard = null;
             selectedCard = null;
             nextTurn();
