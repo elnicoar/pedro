@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.11</span>
+        <span id="app-version">v0.0.12</span>
     </div>
 
     <div id="setup">
@@ -56,6 +56,7 @@
         </div>
         <div id="players"></div>
         <div id="scores"></div>
+        <div id="state-inspector" style="display:none;margin-top:16px;padding:10px 12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;"></div>
     </div>
 
     <div id="modal" aria-hidden="true">
@@ -528,6 +529,31 @@
             nextTurn();
         }
 
+                function renderStateInspector() {
+            const el = document.getElementById('state-inspector');
+            if (!el) return;
+            if (!debugCheckbox.checked) {
+                el.style.display = 'none';
+                return;
+            }
+            el.style.display = 'block';
+            const snapshot = {
+                version: APP_VERSION,
+                currentPlayer,
+                selectedCard,
+                drawnCard,
+                drawnFromDeck,
+                pendingAbility,
+                pedroCaller,
+                pedroPendingFor,
+                mirrorWindowToken,
+                deckCount: deck.length,
+                discardTop: discard[discard.length - 1] ?? null,
+                hands: players.map((p) => p.hand.map((c) => (c ? `${c.card}(k:${c.known ?? '-'})` : 'EMPTY'))),
+            };
+            el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify(snapshot, null, 2);
+        }
+
         function render() {
             const debug = debugCheckbox.checked;
             const playersDiv = document.getElementById('players');
@@ -602,6 +628,8 @@
                 const color = isRedCard(drawnCard) ? 'red' : '';
                 messageEl.innerHTML += ` | Robada: <span class="${color}">${drawnCard}</span>`;
             }
+            }
+            renderStateInspector();
         }
 
         function handleCardClick(playerIdx, cardIdx) {
@@ -652,7 +680,7 @@
                 return;
             }
 
-            if (playerIdx === 0 && currentPlayer === 0 && !pendingAbility) {
+            if (playerIdx === 0 && !pendingAbility) {
                 selectedCard = cardIdx;
                 render();
             }
