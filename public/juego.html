@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.67</span>
+                    <span id="app-version" class="app-version-badge">v0.0.68</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.67');
+        console.log('[Pedro] v0.0.68');
 
         let deck = [];
         let discard = [];
@@ -271,48 +271,81 @@
             }
         }
 
+        let __changingOpponentCount = false;
         function changeOpponentCount(nextCount) {
+            if (__changingOpponentCount) return;
             if (typeof drawnCard !== 'undefined' && drawnCard) return;
             if (typeof pendingAbility !== 'undefined' && pendingAbility) return;
-            const clamped = Math.max(1, Math.min(5, Number(nextCount) || 1));
-            globalThis.pedroOpponentCount = clamped;
-            if (typeof opponentCount !== 'undefined') {
-                try { opponentCount = clamped; } catch (_) {}
-            }
-            if (Array.isArray(aiDifficulties)) {
-                while (aiDifficulties.length < clamped) aiDifficulties.push(difficulty || 'normal');
-                aiDifficulties.length = clamped;
-            }
-            if (typeof history !== 'undefined') history = [];
-            if (typeof eventLog !== 'undefined') eventLog = [];
-            if (typeof roundFinished !== 'undefined') roundFinished = false;
-            if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
-            if (typeof handStarted !== 'undefined') handStarted = false;
+            __changingOpponentCount = true;
+            try {
+                const clamped = Math.max(1, Math.min(5, Number(nextCount) || 1));
+                globalThis.pedroOpponentCount = clamped;
+                if (typeof opponentCount !== 'undefined') {
+                    try { opponentCount = clamped; } catch (_) {}
+                }
+                if (Array.isArray(aiDifficulties)) {
+                    while (aiDifficulties.length < clamped) aiDifficulties.push(difficulty || 'normal');
+                    aiDifficulties.length = clamped;
+                }
+                if (typeof history !== 'undefined') history = [];
+                if (typeof eventLog !== 'undefined') eventLog = [];
+                if (typeof roundFinished !== 'undefined') roundFinished = false;
+                if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
+                if (typeof handStarted !== 'undefined') handStarted = false;
 
-            const syncPlayers = () => {
-                if (!Array.isArray(players)) return;
-                const base = players[0] || { name: t('playerName'), hand: [] };
-                const nextPlayers = [base];
-                for (let i = 1; i <= clamped; i++) {
-                    const prev = players[i];
-                    nextPlayers.push({
-                        name: t('opponentName', { n: i }),
-                        difficulty: prev?.difficulty || aiDifficulties?.[i - 1] || difficulty || 'normal',
-                        hand: Array.from({ length: 4 }, () => ({ card: null, viewed: false, known: null })),
+                const syncPlayers = () => {
+                    if (!Array.isArray(players)) return;
+                    const base = players[0] || { name: t('playerName'), hand: [] };
+                    const nextPlayers = [base];
+                    for (let i = 1; i <= clamped; i++) {
+                        const prev = players[i];
+                        nextPlayers.push({
+                            name: t('opponentName', { n: i }),
+                            difficulty: prev?.difficulty || aiDifficulties?.[i - 1] || difficulty || 'normal',
+                            hand: Array.from({ length: 4 }, () => ({ card: null, viewed: false, known: null })),
+                        });
+                    }
+                    players.length = 0;
+                    players.push(...nextPlayers);
+                };
+
+                if (typeof initPlayers === 'function') initPlayers(clamped + 1);
+                syncPlayers();
+                if (typeof dealRound === 'function') dealRound();
+                if (Array.isArray(players) && players.some((p) => p.hand.some((c) => !c || !c.card))) {
+                    const suits = ['♠', '♥', '♦', '♣'];
+                    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+                    const fresh = [];
+                    for (let d = 0; d < 2; d++) {
+                        for (const s of suits) for (const r of ranks) fresh.push(`${r}${s}`);
+                    }
+                    for (let i = fresh.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+                    }
+                    if (typeof deck !== 'undefined' && Array.isArray(deck)) {
+                        deck.length = 0;
+                        deck.push(...fresh);
+                    }
+                    if (typeof discard !== 'undefined' && Array.isArray(discard)) {
+                        discard.length = 0;
+                        if (deck.length) discard.push(deck.pop());
+                    }
+                    players.forEach((p) => {
+                        p.hand = Array.from({ length: 4 }, () => ({
+                            card: deck.pop() || null,
+                            viewed: false,
+                            known: null,
+                        }));
                     });
                 }
-                players.length = 0;
-                players.push(...nextPlayers);
-            };
-
-            if (typeof initPlayers === 'function') initPlayers(clamped + 1);
-            syncPlayers();
-            if (typeof dealRound === 'function') dealRound();
-            if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
-            syncPlayers();
-            if (typeof renderScores === 'function') renderScores();
-            if (typeof render === 'function') render();
-            console.log('[Pedro] opponentCount:', clamped, 'players.length:', Array.isArray(players) ? players.length : -1);
+                if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+                if (typeof renderScores === 'function') renderScores();
+                if (typeof render === 'function') render();
+                console.log('[Pedro] opponentCount:', clamped, 'players.length:', Array.isArray(players) ? players.length : -1);
+            } finally {
+                __changingOpponentCount = false;
+            }
         }
 
         function startIntegratedPeek(initial = false) {
@@ -492,7 +525,7 @@
 
             const deckEl = document.getElementById('deck-card');
             const discardEl = document.getElementById('discard-card');
-            const oppCards = document.querySelectorAll(`#players > div:nth-child(${aiIdx + 1}) .grid .card`);
+            const oppCards = document.querySelectorAll(``.player-opponent[data-opponent-index="${aiIdx}"]` .grid .card`);
 
             const drawnVal = getCardValue(card);
             let swapIdx = -1;
@@ -578,6 +611,13 @@
 
             players.forEach((p, idx) => {
                 const div = document.createElement('div');
+                if (idx === 0) {
+                    div.id = 'player-human';
+                    div.className = 'player-panel player-human';
+                } else {
+                    div.className = 'player-panel player-opponent';
+                    div.dataset.opponentIndex = String(idx);
+                }
                 const tag = pedroCaller === idx ? ' · <strong>PEDRO</strong>' : '';
                 const headerRow = document.createElement('div');
                 headerRow.className = 'player-header-row';
@@ -596,7 +636,7 @@
                     minusBtn.type = 'button';
                     minusBtn.textContent = '−';
                     minusBtn.disabled = oppCount <= 1;
-                    minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
+                    minusBtn.addEventListener('click', (e) => { e.stopPropagation(); changeOpponentCount(oppCount - 1); });
                     const countLbl = document.createElement('span');
                     countLbl.className = 'opponent-count-label';
                     countLbl.textContent = `${oppCount}/5`;
@@ -604,7 +644,7 @@
                     plusBtn.type = 'button';
                     plusBtn.textContent = '+';
                     plusBtn.disabled = oppCount >= 5;
-                    plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
+                    plusBtn.addEventListener('click', (e) => { e.stopPropagation(); changeOpponentCount(oppCount + 1); });
                     stepper.append(minusBtn, countLbl, plusBtn);
                     leftGroup.appendChild(stepper);
                 }
@@ -757,8 +797,8 @@
             if (pendingAbility === 'swap-9-own' && playerIdx === 0 && pendingSwapTarget) {
                 const tIdx = pendingSwapTarget.playerIdx;
                 const tCardIdx = pendingSwapTarget.cardIdx;
-                const ownEl = document.querySelector(`#players > div:nth-child(1) .grid .card:nth-child(${cardIdx + 1})`);
-                const oppEl = document.querySelector(`#players > div:nth-child(${tIdx + 1}) .grid .card:nth-child(${tCardIdx + 1})`);
+                const ownEl = document.querySelector(`#player-human .grid .card:nth-child(${cardIdx + 1})`);
+                const oppEl = document.querySelector(``.player-opponent[data-opponent-index="${tIdx}"]` .grid .card:nth-child(${tCardIdx + 1})`);
                 pendingAbility = null;
                 pendingSwapTarget = null;
                 Promise.all([
@@ -782,7 +822,7 @@
             if (!deck.length) return;
             const card = deck.pop();
             const fromEl = document.getElementById('deck-card');
-            const playerGrid = document.querySelector('#players > div:first-child .grid');
+            const playerGrid = document.querySelector('#player-human .grid');
             await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
             drawnCard = card;
             drawnFromDeck = true;
@@ -793,7 +833,7 @@
             if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase || !discard.length) return;
             const card = discard.pop();
             const fromEl = document.getElementById('discard-card');
-            const playerGrid = document.querySelector('#players > div:first-child .grid');
+            const playerGrid = document.querySelector('#player-human .grid');
             await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
             drawnCard = card;
             drawnFromDeck = false;
@@ -848,8 +888,8 @@
             nextTurn();
         });
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
-            const srcEl = document.querySelector('#players > div:first-child .grid .card.selected')
-                || document.querySelector('#players > div:first-child .grid .card');
+            const srcEl = document.querySelector('#player-human .grid .card.selected')
+                || document.querySelector('#player-human .grid .card');
             const dstEl = document.getElementById('discard-card');
             if (srcEl && dstEl && typeof animateCardFlight === 'function') {
                 await animateCardFlight(srcEl, dstEl, { faceUp: true, label: srcEl.textContent.trim(), durationMs: 900 });
