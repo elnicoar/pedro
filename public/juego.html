@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.39</span>
+                    <span id="app-version" class="app-version-badge">v0.0.40</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -502,7 +502,7 @@
                 banner.innerHTML = `<div><strong>${t('peekBannerPrefix')}</strong> ${t('peekBannerBody', { n: remaining, s: remaining === 1 ? '' : 's' })}</div>`;
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.textContent = initialPeekCount >= 2 ? 'Comenzar mano' : 'Saltar / Comenzar mano';
+                btn.textContent = initialPeekCount >= 2 ? t('startHandReady') : t('startHandSkip');
                 btn.addEventListener('click', () => {
                     initialPeekPhase = false;
                     handStarted = true;
@@ -965,7 +965,7 @@
             cookieBanner?.classList.remove('hidden');
         };
 
-        startIntegratedPeek(true);
+        applyPedroLang(langSelEl?.value || \'es\').then(() => startIntegratedPeek(true));
     </script>
 </body>
 </html>
