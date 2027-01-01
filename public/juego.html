@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.3</span>
+        <span id="app-version">v0.0.6</span>
     </div>
 
     <div id="setup">
@@ -208,6 +208,9 @@
                 discard = refilled.discard;
             }
         }
+
+        const peekFlipped = new Set();
+        const peekUsed = new Set();
 
         function initPeek() {
             deck = createDeck(2);
