@@ -13,7 +13,7 @@
         <div class="topbar-brand">
             <span aria-hidden="true">♠</span>
             <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.28</span>
+            <span id="app-version" class="app-version-badge">v0.0.29</span>
         </div>
         <div class="header-actions">
             <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
@@ -165,7 +165,7 @@
         }
 
         closeModal.addEventListener('click', hideModal);
-        document.getElementById('copy-debug-btn').addEventListener('click', async () => {
+        document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = {
                 version: APP_VERSION,
                 timestamp: new Date().toISOString(),
@@ -206,7 +206,7 @@
                 messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados (fallback).</div>';
             }
         });
-        document.getElementById('new-game-btn').addEventListener('click', () => {
+        document.getElementById('new-game-btn')?.addEventListener('click', () => {
             clearMirrorTimers();
             mirrorWindowToken += 1;
             history = [];
@@ -372,16 +372,25 @@ ${url}` });
             if (typeof applyPedroLang === 'function') applyPedroLang(langSelEl.value);
         });
 
+
+        async function openPedroHelpModal() {
+            showModal('<p>Cargando reglamento...</p>');
+            const h = await loadHelpRulesHtml();
+            showModal(h);
+        }
+        document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
+        openHelpBtn?.addEventListener('click', openPedroHelpModal);
+
         totalPlayers = 2;
         startIntegratedPeek(true);
         });
-        document.getElementById('clear-log').addEventListener('click', () => {
+        document.getElementById('clear-log')?.addEventListener('click', () => {
             messageEl.innerHTML = '';
         });
-        viewScoresBtn.addEventListener('click', () => {
+        viewScoresBtn?.addEventListener('click', () => {
             showModal(document.getElementById('scores').innerHTML);
         });
-        document.getElementById('btn-help')?.addEventListener('click', () => openHelpBtn.click());
+        
         openHelpBtn?.addEventListener('click', async () => {
             showModal('<p>Cargando reglamento...</p>');
             const html = await loadHelpRulesHtml();
@@ -829,7 +838,18 @@ ${url}` });
             nextTurn();
         }
 
-                function renderStateInspector() {
+        
+        function changeOpponentCount(nextOpps) {
+            const clamped = Math.max(1, Math.min(5, Number(nextOpps) || 1));
+            totalPlayers = clamped + 1;
+            clearMirrorTimers();
+            mirrorWindowToken += 1;
+            history = [];
+            eventLog = [];
+            startIntegratedPeek(true);
+        }
+
+        function renderStateInspector() {
             const el = document.getElementById('state-inspector');
             if (!el) return;
             if (!debugCheckbox.checked) {
@@ -884,7 +904,37 @@ ${url}` });
             players.forEach((p, idx) => {
                 const div = document.createElement('div');
                 const tag = pedroCaller === idx ? ' · <strong>PEDRO</strong>' : '';
-                div.innerHTML = `<h2>${p.name}${tag}</h2>`;
+                const headerRow = document.createElement('div');
+                headerRow.className = 'player-header-row';
+                const h2 = document.createElement('h2');
+                h2.innerHTML = `${p.name}${tag}`;
+                headerRow.appendChild(h2);
+                if (idx === 1) {
+                    const oppCount = Math.max(1, players.length - 1);
+                    const stepper = document.createElement('div');
+                    stepper.className = 'opponent-stepper';
+                    const minusBtn = document.createElement('button');
+                    minusBtn.type = 'button';
+                    minusBtn.textContent = '−';
+                    minusBtn.title = 'Quitar oponente';
+                    minusBtn.disabled = oppCount <= 1;
+                    minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
+
+                    const countLbl = document.createElement('span');
+                    countLbl.className = 'opponent-count-label';
+                    countLbl.textContent = `${oppCount}/5`;
+
+                    const plusBtn = document.createElement('button');
+                    plusBtn.type = 'button';
+                    plusBtn.textContent = '+';
+                    plusBtn.title = 'Añadir oponente';
+                    plusBtn.disabled = oppCount >= 5;
+                    plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
+
+                    stepper.append(minusBtn, countLbl, plusBtn);
+                    headerRow.appendChild(stepper);
+                }
+                div.appendChild(headerRow);
                 const grid = document.createElement('div');
                 grid.className = 'grid' + (p.hand.length > 4 ? ' expanded' : '');
 
@@ -1027,7 +1077,7 @@ ${url}` });
             }
         }
 
-        document.getElementById('draw-deck').addEventListener('click', () => {
+        document.getElementById('draw-deck')?.addEventListener('click', () => {
             if (drawnCard || currentPlayer !== 0 || pendingAbility) return;
             ensureDeckForDraw();
             if (deck.length === 0) return;
@@ -1038,7 +1088,7 @@ ${url}` });
             render();
         });
 
-        document.getElementById('draw-discard').addEventListener('click', () => {
+        document.getElementById('draw-discard')?.addEventListener('click', () => {
             if (drawnCard || currentPlayer !== 0 || pendingAbility || discard.length === 0) return;
             drawnCard = discard.pop();
             drawnFromDeck = false;
@@ -1047,7 +1097,7 @@ ${url}` });
             render();
         });
 
-        document.getElementById('discard-btn').addEventListener('click', () => {
+        document.getElementById('discard-btn')?.addEventListener('click', () => {
             if (!drawnCard || currentPlayer !== 0 || pendingAbility) return;
             const card = drawnCard;
             const fromDeck = drawnFromDeck;
@@ -1080,7 +1130,7 @@ ${url}` });
             nextTurn();
         });
 
-        document.getElementById('mirror-btn').addEventListener('click', () => {
+        document.getElementById('mirror-btn')?.addEventListener('click', () => {
             if (selectedCard === null || pendingAbility) return;
             const topDiscard = discard[discard.length - 1];
             const ownObj = players[0].hand[selectedCard];
@@ -1113,7 +1163,7 @@ ${url}` });
             }
         });
 
-        document.getElementById('swap').addEventListener('click', () => {
+        document.getElementById('swap')?.addEventListener('click', () => {
             if (!drawnCard || selectedCard === null || currentPlayer !== 0) {
                 messageEl.innerHTML += '<div class="debug">[INFO] Para Cambiar necesitás una carta robada y una carta tuya seleccionada.</div>';
                 return;
@@ -1134,7 +1184,7 @@ ${url}` });
             nextTurn();
         });
 
-        document.getElementById('pedro').addEventListener('click', () => {
+        document.getElementById('pedro')?.addEventListener('click', () => {
             if (pedroCaller !== null && pedroCaller !== 0) return;
 
             // Regla: al inicio de tu turno (antes de robar), cantar Pedro finaliza la mano inmediatamente.
@@ -1162,7 +1212,16 @@ ${url}` });
         });
         difficultySelect.addEventListener('change', () => { difficulty = difficultySelect.value; });
         initialDifficulty.addEventListener('change', () => { difficultySelect.value = initialDifficulty.value; });
-        document.getElementById('start').addEventListener('click', startGame);
+        document.getElementById('start')?.addEventListener('click', startGame);
+
+
+        async function openPedroHelpModal() {
+            showModal('<p>Cargando reglamento...</p>');
+            const h = await loadHelpRulesHtml();
+            showModal(h);
+        }
+        document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
+        openHelpBtn?.addEventListener('click', openPedroHelpModal);
 
         initPeek();
     </script>
