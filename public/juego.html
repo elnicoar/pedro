@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.56</span>
+                    <span id="app-version" class="app-version-badge">v0.0.57</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.56');
+        console.log('[Pedro] v0.0.57');
 
         let deck = [];
         let discard = [];
@@ -263,16 +263,23 @@
             }
         }
 
-        function changeOpponentCount(nextOpps) {
-            const clamped = Math.max(1, Math.min(5, Number(nextOpps) || 1));
-            totalPlayers = clamped + 1;
-            clearMirrorTimers();
-            mirrorWindowToken += 1;
+        function changeOpponentCount(nextCount) {
+            if (handStarted) return;
+            const clamped = Math.max(1, Math.min(5, Number(nextCount) || 1));
+            opponentCount = clamped;
+            if (Array.isArray(aiDifficulties)) {
+                while (aiDifficulties.length < clamped) aiDifficulties.push(difficulty || 'normal');
+                aiDifficulties.length = clamped;
+            }
             history = [];
             eventLog = [];
-            handStarted = false;
             roundFinished = false;
-            renderScores();
+            if (typeof initPlayers === 'function') {
+                initPlayers(clamped + 1);
+            }
+            if (typeof renderScores === 'function') renderScores();
+            if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
+            if (typeof render === 'function') render();
         }
 
         function startIntegratedPeek(initial = false) {
@@ -498,7 +505,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: '0.0.56',
+                version: '0.0.57',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
@@ -548,7 +555,7 @@
                 h2.innerHTML = `${p.name}${tag}`;
                 leftGroup.appendChild(h2);
 
-                if (idx === 1 && !handStarted) {
+                if (idx === 1 && (!handStarted || (typeof turnActionTaken !== 'undefined' && !turnActionTaken && !initialPeekPhase))) {
                     const oppCount = Math.max(1, players.length - 1);
                     const stepper = document.createElement('div');
                     stepper.className = 'opponent-stepper';
@@ -1031,9 +1038,19 @@
             const normalized = lang === 'en' ? 'en' : 'es';
             document.documentElement.lang = normalized;
             await loadLocale(normalized);
+            const FALLBACK_LABELS = {
+                drawDeck: 'Robar del Mazo', drawDiscard: 'Robar del Pozo', discardBtn: 'Descartar',
+                swapBtn: 'Cambiar', pedroBtn: 'Cantar Pedro', mirrorBtn: 'Espejito',
+                viewScores: 'Ver Puntajes', clearLog: 'Limpiar log', newGame: 'Nueva partida',
+                newRound: 'Nueva ronda', nextAi: 'Siguiente Movimiento AI', closeModal: 'Cerrar',
+                coffeeBtn: 'Café', deckLabel: 'Mazo', discardLabel: 'Pozo',
+                cookieAccept: 'Aceptar', cookieReject: 'Rechazar', cookieMore: 'Más información',
+            };
             const setText = (id, key) => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = t(key);
+                if (!el) return;
+                const val = t(key);
+                el.textContent = (!val || val === key) ? (FALLBACK_LABELS[key] || key) : val;
             };
             setText('draw-deck', 'drawDeck');
             setText('draw-discard', 'drawDiscard');
