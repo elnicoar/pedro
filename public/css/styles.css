@@ -955,3 +955,50 @@ header .brand h1 {
   outline: 3px solid #f59e0b;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
 }
+/* === v0.0.53: Reverso mazo limpio, carta robada mismo tamaño a la derecha, IA legible === */
+.pile-card.deck-pile {
+  background: repeating-linear-gradient(
+      45deg,
+      #1e3a8a 0px,
+      #1e3a8a 8px,
+      #1d4ed8 8px,
+      #1d4ed8 16px
+    )
+    !important;
+  color: transparent !important;
+  border: 2px solid #ffffff !important;
+}
+.pile-card.deck-pile #deck-count {
+  display: none !important;
+}
+.player-hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.drawn-hand-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0 !important;
+  flex-shrink: 0;
+}
+.drawn-hand-slot .card {
+  width: 68px;
+  height: 96px;
+  box-sizing: border-box;
+}
+.flying-card.face-down {
+  background: repeating-linear-gradient(
+      45deg,
+      #1e3a8a 0px,
+      #1e3a8a 8px,
+      #1d4ed8 8px,
+      #1d4ed8 16px
+    )
+    !important;
+  color: transparent !important;
+  border: 2px solid #ffffff !important;
+}

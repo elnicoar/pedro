@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.52</span>
+                    <span id="app-version" class="app-version-badge">v0.0.53</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.52');
+        console.log('[Pedro] v0.0.53');
 
         let deck = [];
         let discard = [];
@@ -441,6 +441,11 @@
             const aiIdx = currentPlayer;
             const p = players[aiIdx];
             if (!p) return;
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
+            await sleep(550);
+
             ensureDeckForDraw();
             const card = deck.pop();
             if (!card) return nextTurn();
@@ -458,23 +463,29 @@
                 if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
             });
 
+            messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo...`;
             const targetEl = swapIdx > -1 ? oppCards[swapIdx] : discardEl;
-            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 620 });
+            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 980 });
+            await sleep(450);
 
             if (swapIdx > -1) {
                 const old = p.hand[swapIdx].card;
                 p.hand[swapIdx].card = card;
                 p.hand[swapIdx].known = card;
-                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 560 });
+                messageEl.innerHTML = `<strong>${p.name}</strong> cambia una carta de su mano y descarta al pozo...`;
+                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 950 });
                 discard.push(old);
                 lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
                 if (oppCards[swapIdx]) {
                     oppCards[swapIdx].classList.add('ai-move-highlight');
-                    setTimeout(() => oppCards[swapIdx]?.classList.remove('ai-move-highlight'), 1400);
+                    await sleep(1400);
+                    oppCards[swapIdx]?.classList.remove('ai-move-highlight');
                 }
             } else {
                 discard.push(card);
                 lastSwapped = null;
+                messageEl.innerHTML = `<strong>${p.name}</strong> descarta la carta robada.`;
+                await sleep(750);
             }
             scheduleAiMirrorWindow();
             drawnCard = null;
@@ -487,7 +498,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: '0.0.52',
+                version: '0.0.53',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
@@ -608,14 +619,17 @@
                     cardDiv.addEventListener('click', () => handleCardClick(idx, cIdx));
                     grid.appendChild(cardDiv);
                 });
-                div.appendChild(grid);
+                const handRow = document.createElement('div');
+                handRow.className = 'player-hand-row';
+                handRow.appendChild(grid);
                 if (idx === 0 && drawnCard && currentPlayer === 0) {
                     const slot = document.createElement('div');
                     slot.id = 'drawn-card-slot';
                     slot.className = 'drawn-hand-slot';
                     slot.innerHTML = `<span class="drawn-hand-label">Robada</span><div class="card peeked${isRedCard(drawnCard) ? ' red' : ''}">${drawnCard}</div>`;
-                    div.appendChild(slot);
+                    handRow.appendChild(slot);
                 }
+                div.appendChild(handRow);
                 playersDiv.appendChild(div);
             });
 
