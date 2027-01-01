@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.77</span>
+                    <span id="app-version" class="app-version-badge">v0.0.78</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.77');
+        console.log('[Pedro] v0.0.78');
 
         let deck = [];
         let discard = [];
@@ -545,6 +545,8 @@
         }
 
         async function aiTurn() {
+            if (typeof roundFinished !== 'undefined' && roundFinished) return;
+            if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
             const aiIdx = currentPlayer;
             const p = players[aiIdx];
             if (!p) return;
@@ -1295,7 +1297,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.77', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.78', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
@@ -1304,6 +1306,26 @@
                 setTimeout(() => { btn.textContent = prev; }, 1500);
             }
         });
+
+        if (!globalThis.__pedroStartGuardInstalled) {
+            globalThis.__pedroStartGuardInstalled = true;
+            const origLogEvent = typeof logEvent === 'function' ? logEvent : null;
+            if (origLogEvent) {
+                logEvent = function(type, detail) {
+                    if (type === 'hand_start') {
+                        currentPlayer = 0;
+                        turnActionTaken = false;
+                        drawnCard = null;
+                        pendingAbility = null;
+                        if (typeof aiTimer !== 'undefined' && aiTimer) {
+                            clearTimeout(aiTimer);
+                            aiTimer = null;
+                        }
+                    }
+                    return origLogEvent.apply(this, arguments);
+                };
+            }
+        }
     </script>
 </body>
 </html>
