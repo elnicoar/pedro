@@ -1025,9 +1025,3 @@ header .brand h1 {
   height: 96px;
   box-sizing: border-box;
 }
-/* === v0.0.74: Especificidad para cartas miradas por oponentes === */
-.card.hidden.card.ai-peeked-gray {
-  filter: grayscale(0.85) brightness(0.62) contrast(1.08);
-  outline: 2px solid #94a3b8;
-  opacity: 0.92;
-}
