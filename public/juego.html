@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.51</span>
+                    <span id="app-version" class="app-version-badge">v0.0.52</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.51');
+        console.log('[Pedro] v0.0.52');
 
         let deck = [];
         let discard = [];
@@ -177,6 +177,38 @@
         const viewScoresBtn = document.getElementById('view-scores');
         const messageEl = document.getElementById('message');
         document.getElementById('app-version').textContent = `v${APP_VERSION}`;
+
+        function animateCardFlight(fromEl, toEl, { faceUp = false, label = '', durationMs = 560 } = {}) {
+            return new Promise((resolve) => {
+                if (!fromEl || !toEl) return resolve();
+                const r1 = fromEl.getBoundingClientRect();
+                const r2 = toEl.getBoundingClientRect();
+                if (!r1.width || !r2.width) return resolve();
+
+                const ghost = document.createElement('div');
+                const isRed = faceUp && typeof isRedCard === 'function' && isRedCard(label);
+                ghost.className = `flying-card ${faceUp ? 'face-up' : 'face-down'}${isRed ? ' red' : ''}`;
+                ghost.textContent = faceUp ? label : '';
+                ghost.style.left = `${r1.left}px`;
+                ghost.style.top = `${r1.top}px`;
+                ghost.style.width = `${r1.width}px`;
+                ghost.style.height = `${r1.height}px`;
+                ghost.style.transitionDuration = `${durationMs}ms`;
+                ghost.style.transform = 'translate3d(0, 0, 0)';
+                document.body.appendChild(ghost);
+
+                requestAnimationFrame(() => {
+                    const dx = r2.left - r1.left;
+                    const dy = r2.top - r1.top;
+                    ghost.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${r2.width / r1.width}, ${r2.height / r1.height})`;
+                });
+
+                setTimeout(() => {
+                    ghost.remove();
+                    resolve();
+                }, durationMs + 40);
+            });
+        }
 
         function logEvent(type, detail) {
             eventLog.push({ t: new Date().toISOString(), currentPlayer, type, detail });
@@ -405,13 +437,19 @@
             }
         }
 
-        function aiTurn() {
-            const p = players[currentPlayer];
-            const aiDiff = p?.difficulty || aiDifficulties[currentPlayer - 1] || difficulty;
+        async function aiTurn() {
+            const aiIdx = currentPlayer;
+            const p = players[aiIdx];
+            if (!p) return;
             ensureDeckForDraw();
-            drawnCard = deck.pop();
-            if (!drawnCard) return nextTurn();
-            const drawnVal = getCardValue(drawnCard);
+            const card = deck.pop();
+            if (!card) return nextTurn();
+
+            const deckEl = document.getElementById('deck-card');
+            const discardEl = document.getElementById('discard-card');
+            const oppCards = document.querySelectorAll(`#players > div:nth-child(${aiIdx + 1}) .grid .card`);
+
+            const drawnVal = getCardValue(card);
             let swapIdx = -1;
             let maxVal = -1;
             p.hand.forEach((c, idx) => {
@@ -419,14 +457,23 @@
                 const val = c.known !== null ? getCardValue(c.known) : 6;
                 if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
             });
+
+            const targetEl = swapIdx > -1 ? oppCards[swapIdx] : discardEl;
+            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 620 });
+
             if (swapIdx > -1) {
                 const old = p.hand[swapIdx].card;
-                p.hand[swapIdx].card = drawnCard;
-                p.hand[swapIdx].known = drawnCard;
+                p.hand[swapIdx].card = card;
+                p.hand[swapIdx].known = card;
+                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 560 });
                 discard.push(old);
-                lastSwapped = { player: currentPlayer, pos: swapIdx, val: drawnCard };
+                lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
+                if (oppCards[swapIdx]) {
+                    oppCards[swapIdx].classList.add('ai-move-highlight');
+                    setTimeout(() => oppCards[swapIdx]?.classList.remove('ai-move-highlight'), 1400);
+                }
             } else {
-                discard.push(drawnCard);
+                discard.push(card);
                 lastSwapped = null;
             }
             scheduleAiMirrorWindow();
@@ -440,7 +487,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: APP_VERSION,
+                version: '0.0.52',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
@@ -562,6 +609,13 @@
                     grid.appendChild(cardDiv);
                 });
                 div.appendChild(grid);
+                if (idx === 0 && drawnCard && currentPlayer === 0) {
+                    const slot = document.createElement('div');
+                    slot.id = 'drawn-card-slot';
+                    slot.className = 'drawn-hand-slot';
+                    slot.innerHTML = `<span class="drawn-hand-label">Robada</span><div class="card peeked${isRedCard(drawnCard) ? ' red' : ''}">${drawnCard}</div>`;
+                    div.appendChild(slot);
+                }
                 playersDiv.appendChild(div);
             });
 
@@ -647,10 +701,19 @@
                 return;
             }
             if (pendingAbility === 'swap-9-own' && playerIdx === 0 && pendingSwapTarget) {
-                swapCardsBlind(players, 0, cardIdx, pendingSwapTarget.playerIdx, pendingSwapTarget.cardIdx);
+                const tIdx = pendingSwapTarget.playerIdx;
+                const tCardIdx = pendingSwapTarget.cardIdx;
+                const ownEl = document.querySelector(`#players > div:nth-child(1) .grid .card:nth-child(${cardIdx + 1})`);
+                const oppEl = document.querySelector(`#players > div:nth-child(${tIdx + 1}) .grid .card:nth-child(${tCardIdx + 1})`);
                 pendingAbility = null;
                 pendingSwapTarget = null;
-                nextTurn();
+                Promise.all([
+                    animateCardFlight(ownEl, oppEl, { faceUp: false, durationMs: 620 }),
+                    animateCardFlight(oppEl, ownEl, { faceUp: false, durationMs: 620 }),
+                ]).then(() => {
+                    swapCardsBlind(players, 0, cardIdx, tIdx, tCardIdx);
+                    nextTurn();
+                });
                 return;
             }
             if (playerIdx === 0 && !pendingAbility) {
@@ -659,35 +722,62 @@
             }
         }
 
-        document.getElementById('draw-deck')?.addEventListener('click', () => {
-            if (drawnCard || currentPlayer !== 0 || pendingAbility) return;
+        document.getElementById('draw-deck')?.addEventListener('click', async () => {
+            if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase) return;
             ensureDeckForDraw();
             if (!deck.length) return;
-            drawnCard = deck.pop();
+            const card = deck.pop();
+            const fromEl = document.getElementById('deck-card');
+            const playerGrid = document.querySelector('#players > div:first-child .grid');
+            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 520 });
+            drawnCard = card;
             drawnFromDeck = true;
             turnActionTaken = true;
             render();
         });
-        document.getElementById('draw-discard')?.addEventListener('click', () => {
-            if (drawnCard || currentPlayer !== 0 || pendingAbility || !discard.length) return;
-            drawnCard = discard.pop();
+        document.getElementById('draw-discard')?.addEventListener('click', async () => {
+            if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase || !discard.length) return;
+            const card = discard.pop();
+            const fromEl = document.getElementById('discard-card');
+            const playerGrid = document.querySelector('#players > div:first-child .grid');
+            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 520 });
+            drawnCard = card;
             drawnFromDeck = false;
             turnActionTaken = true;
             render();
         });
-        document.getElementById('discard-btn')?.addEventListener('click', () => {
+        document.getElementById('discard-btn')?.addEventListener('click', async () => {
             if (!drawnCard || currentPlayer !== 0 || pendingAbility) return;
             const card = drawnCard;
             const fromDeck = drawnFromDeck;
-            discard.push(card);
-            lastSwapped = null;
+            const fromEl = document.getElementById('drawn-card-slot') || document.getElementById('deck-card');
+            const toEl = document.getElementById('discard-card');
             drawnCard = null;
             drawnFromDeck = false;
+            await animateCardFlight(fromEl, toEl, { faceUp: true, label: card, durationMs: 520 });
+            discard.push(card);
+            lastSwapped = null;
             scheduleAiMirrorWindow();
             const rank = getRank(card);
-            if (fromDeck && rank === '7') { pendingAbility = 'peek-own'; render(); return; }
-            if (fromDeck && rank === '8') { pendingAbility = 'peek-other'; render(); return; }
-            if (fromDeck && rank === '9') { pendingAbility = 'swap-9-target'; render(); return; }
+            if (fromDeck && rank === '7') {
+                pendingAbility = 'peek-own';
+                render();
+                messageEl.innerHTML = '<strong>Poder del 7:</strong> elegí una carta de tu mano para mirarla.';
+                return;
+            }
+            if (fromDeck && rank === '8') {
+                pendingAbility = 'peek-other';
+                render();
+                messageEl.innerHTML = '<strong>Poder del 8:</strong> elegí una carta de un oponente para mirarla.';
+                return;
+            }
+            if (fromDeck && rank === '9') {
+                pendingAbility = 'swap-9-target';
+                pendingSwapTarget = null;
+                render();
+                messageEl.innerHTML = '<strong>Poder del 9:</strong> primero elegí una carta del oponente y luego una tuya para intercambiar.';
+                return;
+            }
             nextTurn();
         });
         document.getElementById('swap')?.addEventListener('click', () => {

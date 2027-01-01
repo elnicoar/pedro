@@ -907,3 +907,51 @@ header .brand h1 {
   position: relative;
   z-index: 2;
 }
+/* === v0.0.52: Animación de vuelo de cartas y carta robada junto al jugador === */
+.flying-card {
+  position: fixed;
+  z-index: 3000;
+  pointer-events: none;
+  width: 68px;
+  height: 96px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.28);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  will-change: transform;
+}
+.flying-card.face-down {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+.flying-card.face-up {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+}
+.flying-card.face-up.red {
+  color: #dc2626;
+}
+.drawn-hand-slot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.75rem;
+  vertical-align: top;
+}
+.drawn-hand-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #4338ca;
+  text-transform: uppercase;
+}
+.card.ai-move-highlight {
+  outline: 3px solid #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+}
