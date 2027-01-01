@@ -13,7 +13,7 @@
         <div class="topbar-brand">
             <span aria-hidden="true">♠</span>
             <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.30</span>
+            <span id="app-version" class="app-version-badge">v0.0.31</span>
         </div>
         <div class="header-actions">
             <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
@@ -373,16 +373,15 @@ ${url}` });
         });
 
 
-        async function         async function openPedroHelpModal() {
+        async function                 async function openPedroHelpModal() {
             showModal('<p>Cargando reglamento...</p>');
             const h = await loadHelpRulesHtml();
             showModal(h);
         }
         document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
         openHelpBtn?.addEventListener('click', openPedroHelpModal);
-
-        totalPlayers = 2;
+        totalPlayers = Math.max(2, totalPlayers || 2);
         startIntegratedPeek(true);
-    </script>
+</script>
 </body>
 </html>
