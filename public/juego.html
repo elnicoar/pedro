@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.43</span>
+                    <span id="app-version" class="app-version-badge">v0.0.44</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -240,46 +240,6 @@
             handStarted = false;
             roundFinished = false;
             renderScores();
-    
-        async function applyPedroLang(lang) {
-            const normalized = lang === 'en' ? 'en' : 'es';
-            document.documentElement.lang = normalized;
-            await loadLocale(normalized);
-            const setText = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
-            setText('draw-deck', 'drawDeck');
-            setText('draw-discard', 'drawDiscard');
-            setText('discard-btn', 'discardBtn');
-            setText('swap', 'swapBtn');
-            setText('pedro', 'pedroBtn');
-            setText('mirror-btn', 'mirrorBtn');
-            setText('view-scores', 'viewScores');
-            setText('clear-log', 'clearLog');
-            setText('new-game-btn', 'newGame');
-            setText('new-round-btn', 'newRound');
-            setText('next-ai', 'nextAi');
-            setText('close-modal', 'closeModal');
-            const coffeeLbl = document.querySelector('#btn-coffee .coffee-label');
-            if (coffeeLbl) coffeeLbl.textContent = t('coffeeBtn');
-            const deckLbl = document.querySelector('#deck .pile-label');
-            if (deckLbl) deckLbl.textContent = t('deckLabel');
-            const discLbl = document.querySelector('#discard .pile-label');
-            if (discLbl) discLbl.textContent = t('discardLabel');
-            const cookieTxt = document.querySelector('.cookie-banner-text');
-            if (cookieTxt) {
-                cookieTxt.firstChild && (cookieTxt.firstChild.textContent = t('cookieText') + ' ');
-            }
-            const btnAcc = document.getElementById('btn-cookie-accept');
-            const btnRej = document.getElementById('btn-cookie-reject');
-            const btnPol = document.getElementById('btn-cookie-policy');
-            if (btnAcc) btnAcc.textContent = t('cookieAccept');
-            if (btnRej) btnRej.textContent = t('cookieReject');
-            if (btnPol) btnPol.textContent = t('cookieMore');
-            players.forEach((p, idx) => {
-                p.name = idx === 0 ? t('playerName') : t('opponentName', { n: idx });
-            });
-            renderScores();
-            render();
-        }
         async function applyPedroLang(lang = 'es') {
             const normalized = lang === 'en' ? 'en' : 'es';
             document.documentElement.lang = normalized;
@@ -321,7 +281,7 @@
             if (typeof render === 'function') render();
         }
 
-
+    
         applyPedroLang(langSelEl?.value || 'es').then(() => startIntegratedPeek(true));
         }
 
