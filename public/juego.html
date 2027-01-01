@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.85</span>
+                    <span id="app-version" class="app-version-badge">v0.0.86</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.85');
+        console.log('[Pedro] v0.0.86');
 
         let deck = [];
         let discard = [];
@@ -343,19 +343,7 @@
                 drawnCard = null;
                 pendingAbility = null;
                 globalThis.__pedroBlockAiUntilUser = true;
-                if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-                globalThis.__pedroHoldAiUntil = Date.now() + 650;
-                for (const delay of [30, 200, 500]) {
-                    setTimeout(() => {
-                        if (Date.now() > (globalThis.__pedroHoldAiUntil || 0)) return;
-                        const needRender = (typeof currentPlayer !== 'undefined' && currentPlayer !== 0);
-                        currentPlayer = 0;
-                        turnActionTaken = false;
-                        drawnCard = null;
-                        pendingAbility = null;
-                        if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-                        if (needRender && typeof render === 'function') render();
-                    }, delay);
+                if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }, delay);
                 }
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 
@@ -416,6 +404,7 @@
                     }));
                 });
 
+                if (typeof totalPlayers !== 'undefined') totalPlayers = clamped + 1;
                 if (typeof startIntegratedPeek === 'function') startIntegratedPeek(true);
                 if (Array.isArray(players) && players.length !== clamped + 1) {
                     activePlayers = buildPlayers(players);
@@ -481,7 +470,7 @@
                     aiPeekMarks.push({ playerIdx: i, cardIdx: 0 }, { playerIdx: i, cardIdx: 1 });
                 }
             }
-            currentPlayer = count - 1;
+            currentPlayer = initial ? 0 : (count - 1);
             renderScores();
             render();
         }
@@ -590,7 +579,6 @@
             if (typeof roundFinished !== 'undefined' && roundFinished) return;
             if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
             if (globalThis.__pedroBlockAiUntilUser) return;
-            if (Date.now() < (globalThis.__pedroHoldAiUntil || 0)) return;
             const aiIdx = currentPlayer;
             const p = players[aiIdx];
             if (!p) return;
@@ -1356,7 +1344,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.85', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.86', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
