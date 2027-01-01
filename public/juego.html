@@ -13,7 +13,7 @@
         <div class="topbar-brand">
             <span aria-hidden="true">♠</span>
             <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.32</span>
+            <span id="app-version" class="app-version-badge">v0.0.33</span>
         </div>
         <div class="header-actions">
             <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
@@ -380,6 +380,54 @@ ${url}` });
         }
         document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
         openHelpBtn?.addEventListener('click', openPedroHelpModal);
+                if (typeof startIntegratedPeek !== 'function') {
+            var startIntegratedPeek = function(initial = false) {
+                pedroCaller = null;
+                pedroPendingFor = null;
+                lastSwapped = null;
+                drawnCard = null;
+                selectedCard = null;
+                turnActionTaken = false;
+                pendingAbility = null;
+                pendingSwapTarget = null;
+                temporaryPeek = null;
+                initialPeekPhase = true;
+                initialPeekCount = 0;
+                if (initial && typeof logEvent === 'function') logEvent('hand_start', 'Mano inicial iniciada (peek integrado)');
+
+                const count = Math.max(2, Number(totalPlayers) || 2);
+                totalPlayers = count;
+                deck = createDeck(count);
+                discard = [deck.pop()];
+                players = [];
+                aiPeekMarks = [];
+
+                for (let i = 0; i < count; i += 1) {
+                    const hand = [];
+                    for (let j = 0; j < 4; j += 1) {
+                        const card = deck.pop();
+                        hand.push({ card, viewed: false, known: null });
+                    }
+                    const memory = Array.from({ length: count }, () => Array(4).fill(null));
+                    players.push({
+                        hand,
+                        name: i === 0 ? 'Vos' : `Oponente ${i}`,
+                        memory,
+                    });
+                    if (i > 0) {
+                        hand[0].known = hand[0].card;
+                        hand[1].known = hand[1].card;
+                        aiPeekMarks.push({ playerIdx: i, cardIdx: 0 }, { playerIdx: i, cardIdx: 1 });
+                    }
+                }
+
+                currentPlayer = count - 1;
+                const gameEl = document.getElementById('game');
+                if (gameEl) gameEl.style.display = 'block';
+                if (typeof renderScores === 'function') renderScores();
+                if (typeof render === 'function') render();
+            };
+        }
         totalPlayers = Math.max(2, totalPlayers || 2);
         startIntegratedPeek(true);
 </script>
