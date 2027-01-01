@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.15</span>
+        <span id="app-version">v0.0.16</span>
     </div>
 
     <div id="setup">
@@ -93,6 +93,9 @@
         let difficulty = 'normal';
         let totalPlayers = 0;
         let history = [];
+            eventLog = [];
+        let eventLog = [];
+        let turnActionTaken = false;
         let lastSwapped = null;
         let pedroCaller = null;
         let pedroPendingFor = null;
@@ -116,6 +119,16 @@
         const openHelpBtn = document.getElementById('open-help');
         const messageEl = document.getElementById('message');
         document.getElementById('app-version').textContent = `v${APP_VERSION}`;
+
+                function logEvent(type, detail) {
+            eventLog.push({
+                t: new Date().toISOString(),
+                currentPlayer,
+                type,
+                detail,
+            });
+            if (eventLog.length > 300) eventLog.shift();
+        }
 
         function showModal(html, { isHandEnd = false } = {}) {
             modalContent.innerHTML = html;
@@ -144,6 +157,7 @@
                     selectedCard,
                     drawnCard,
                     drawnFromDeck,
+                    turnActionTaken,
                     pendingAbility,
                     pedroCaller,
                     pedroPendingFor,
@@ -152,7 +166,8 @@
                     discardTop: discard[discard.length - 1] ?? null,
                     discardLength: discard.length,
                 },
-                history,
+                scoresHistory: history,
+                eventLog,
                 players: players.map((p) => ({
                     name: p.name,
                     hand: p.hand.map((c) => (c ? { card: c.card, viewed: c.viewed, known: c.known } : null)),
@@ -340,6 +355,8 @@
             lastSwapped = null;
             drawnCard = null;
             selectedCard = null;
+            turnActionTaken = false;
+            if (initial) logEvent('hand_start', 'Mano inicial iniciada');
 
             if (!initial || deck.length < totalPlayers * 4 + 1) {
                 deck = createDeck(totalPlayers);
@@ -423,6 +440,7 @@
                 }
             }
             currentPlayer = (currentPlayer + 1) % players.length;
+            turnActionTaken = false;
             selectedCard = null;
             drawnCard = null;
             drawnFromDeck = false;
@@ -733,6 +751,8 @@
             if (deck.length === 0) return;
             drawnCard = deck.pop();
             drawnFromDeck = true;
+            turnActionTaken = true;
+            logEvent('draw_deck', `Vos robaste ${drawnCard} del mazo`);
             render();
         });
 
@@ -740,6 +760,8 @@
             if (drawnCard || currentPlayer !== 0 || pendingAbility || discard.length === 0) return;
             drawnCard = discard.pop();
             drawnFromDeck = false;
+            turnActionTaken = true;
+            logEvent('draw_discard', `Vos robaste ${drawnCard} del pozo`);
             render();
         });
 
@@ -749,6 +771,7 @@
             const fromDeck = drawnFromDeck;
             discard.push(card);
             lastSwapped = null;
+            logEvent('discard', `Vos descartaste ${card}`);
             scheduleAiMirrorWindow();
             drawnCard = null;
             drawnFromDeck = false;
@@ -785,6 +808,7 @@
                 clearMirrorTimers();
                 mirrorWindowToken += 1;
                 const removedCard = ownObj.card;
+                logEvent('mirror_ok', `Espejito de Vos: ${removedCard} sobre ${topDiscard} (turnActionTaken=${turnActionTaken})`);
                 players[0].hand[selectedCard] = null;
                 if (players[0].memory[0]) players[0].memory[0][selectedCard] = null;
                 discard.push(removedCard);
@@ -800,7 +824,7 @@
             } else {
                 ensureDeckForDraw();
                 const penCard = deck.pop();
-                if (penCard) applyPenaltyCard(players, 0, penCard);
+                if (penCard) { applyPenaltyCard(players, 0, penCard); logEvent('mirror_fail', `Penalización a Vos: +${penCard}`); }
                 selectedCard = null;
                 messageEl.innerHTML = '<div class="debug">Espejito inválido. Si no estabas atento… te jodés (+1 carta).</div>';
                 render();
@@ -831,6 +855,7 @@
                 return;
             }
             pedroCaller = 0;
+            logEvent('pedro_call', `Vos cantaste Pedro (turnActionTaken=${turnActionTaken})`);
             render();
             messageEl.innerHTML += '<div class="debug">¡Cantaste Pedro! Se cierra cuando vuelva a tocarte.</div>';
         });
