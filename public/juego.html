@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.17</span>
+        <span id="app-version">v0.0.18</span>
     </div>
 
     <div id="setup">
@@ -51,6 +51,7 @@
             <button id="mirror-btn" type="button">Espejito</button>
             <button id="view-scores" type="button">Ver Puntajes</button>
             <button id="clear-log" type="button">Limpiar log</button>
+            <button id="new-game-btn" type="button">Nueva partida</button>
             <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
             <button id="next-ai" type="button">Siguiente Movimiento AI</button>
             <div id="message"></div>
@@ -188,6 +189,30 @@
                 document.body.removeChild(ta);
                 messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados (fallback).</div>';
             }
+        });
+        document.getElementById('new-game-btn').addEventListener('click', () => {
+            clearMirrorTimers();
+            mirrorWindowToken += 1;
+            history = [];
+            eventLog = [];
+            players = [];
+            deck = [];
+            discard = [];
+            drawnCard = null;
+            selectedCard = null;
+            turnActionTaken = false;
+            pendingAbility = null;
+            pendingSwapTarget = null;
+            temporaryPeek = null;
+            pedroCaller = null;
+            pedroPendingFor = null;
+            lastSwapped = null;
+            pendingNextHand = false;
+            messageEl.innerHTML = '';
+            document.getElementById('scores').innerHTML = '<h2>Puntajes</h2><p><em>Todavía no se jugaron manos.</em></p>';
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('setup').style.display = 'block';
+            initPeek();
         });
         document.getElementById('clear-log').addEventListener('click', () => {
             messageEl.innerHTML = '';
@@ -676,7 +701,7 @@
             if (pedroBtn) {
                 const canCloseNow = currentPlayer === 0 && !drawnCard && !turnActionTaken && !pendingAbility;
                 pedroBtn.disabled = pedroPendingFor === 0 || (pedroCaller !== null && pedroCaller !== 0);
-                pedroBtn.textContent = canCloseNow ? 'Cantar Pedro (cerrar mano)' : 'Cantar Pedro';
+                pedroBtn.textContent = 'Cantar Pedro';
             }
             document.getElementById('deck-count').textContent = deck.length;
             const top = discard[discard.length - 1] || 'Vacío';
