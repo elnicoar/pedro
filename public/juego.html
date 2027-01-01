@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.10</span>
+        <span id="app-version">v0.0.11</span>
     </div>
 
     <div id="setup">
@@ -723,11 +723,6 @@
                 if (players[0].hand.every((item) => !item || !item.card) && pedroCaller === null) {
                     pedroCaller = 0;
                     messageEl.innerHTML = '<div class="debug">¡Espejito! Te quedaste sin cartas y cantaste Pedro.</div>';
-                } else {
-                    messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removedCard} sobre ${topDiscard}.</div>`;
-                }
-                render();
-                scheduleAiMirrorWindow();
                 } else {
                     messageEl.innerHTML = `<div class="debug">¡Espejito! Tiraste ${removedCard} sobre ${topDiscard}.</div>`;
                 }
