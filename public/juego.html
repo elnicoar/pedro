@@ -8,16 +8,29 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♠</text></svg>">
 </head>
 <body>
-    <div id="debug-bar">
-        <label><input type="checkbox" id="debug-mode"> Modo Debug (ver cartas)</label>
-        <label id="difficulty-label" style="display:none;">Dificultad: <select id="difficulty">
-            <option value="facil">Fácil</option>
-            <option value="normal" selected>Normal</option>
-            <option value="dificil">Difícil</option>
-        </select></label>
-        <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version" class="app-version-badge">v0.0.23</span>
-    </div>
+    <div class="container">
+<header class="topbar-sticky" id="debug-bar">
+        <div class="topbar-brand">
+            <span aria-hidden="true">♠</span>
+            <span>Pedro</span>
+            <span id="app-version" class="app-version-badge">v0.0.24</span>
+        </div>
+        <div class="topbar-actions">
+            <label><input type="checkbox" id="debug-mode"> Modo Debug</label>
+            <label id="difficulty-label" style="display: inline;">Dificultad: <select id="difficulty">
+                <option value="facil">Fácil</option>
+                <option value="normal" selected="">Normal</option>
+                <option value="dificil">Difícil</option>
+            </select></label>
+            <select id="lang-select" aria-label="Idioma">
+                <option value="es" selected="">ES</option>
+                <option value="en">EN</option>
+            </select>
+            <button id="share-btn" type="button">Compartir</button>
+            <a id="coffee-link" class="coffee-pill" href="https://cafecito.app" target="_blank" rel="noopener noreferrer">☕ Café</a>
+            <button id="open-help" type="button">Ayuda</button>
+        </div>
+    </header>
 
     <div id="setup">
         <h2>Mirá tus 2 cartas iniciales:</h2>
@@ -68,7 +81,8 @@
         </div>
     </div>
 
-    <script type="module">
+    </div>
+<script type="module">
         import {
             APP_VERSION,
             applyPenaltyCard,
