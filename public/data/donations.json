@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "items": [
+    {
+      "id": "paypal",
+      "label": "PayPal",
+      "url": "https://paypal.me/elnico",
+      "color": "#0070ba",
+      "textColor": "#ffffff",
+      "enabled": true
+    },
+    {
+      "id": "revolut",
+      "label": "Revolut",
+      "url": "https://revolut.me/nsangui",
+      "color": "#111827",
+      "textColor": "#ffffff",
+      "enabled": true
+    }
+  ]
+}

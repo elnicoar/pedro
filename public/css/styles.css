@@ -311,3 +311,70 @@ body {
     display: none;
   }
 }
+/* === v0.0.26: Coffee modal, animations & share copied === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 2000;
+}
+.modal-backdrop.hidden { display: none !important; }
+.coffee-modal-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.35rem;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+.help-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.help-modal-header h3 { margin: 0; font-size: 1.1rem; }
+.help-close-btn {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #64748b !important;
+  font-size: 1.45rem !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+.help-close-btn:hover { background: #f1f5f9 !important; color: #1e293b !important; }
+.coffee-desc { font-size: 0.92rem; color: #475569; line-height: 1.45; margin: 0.8rem 0 1.1rem; }
+.coffee-options { display: flex; flex-direction: column; gap: 0.65rem; }
+.coffee-pay-btn {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+.coffee-pay-btn:hover { opacity: 0.9; }
+#share-btn.copied {
+  color: #16a34a !important;
+  border-color: #86efac !important;
+  background: #f0fdf4 !important;
+}
+@keyframes coffeeWiggle {
+  0%, 100% { transform: rotateY(0deg); }
+  50% { transform: rotateY(180deg); }
+}
+#btn-coffee:hover .coffee-icon {
+  animation: coffeeWiggle 0.9s ease-in-out;
+}
