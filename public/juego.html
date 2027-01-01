@@ -13,7 +13,7 @@
         <div class="topbar-brand">
             <span aria-hidden="true">♠</span>
             <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.27</span>
+            <span id="app-version" class="app-version-badge">v0.0.28</span>
         </div>
         <div class="header-actions">
             <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
@@ -28,40 +28,19 @@
                 <svg class="coffee-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
                 <span class="coffee-label">Café</span>
             </button>
-            <button type="button" id="share-btn" class="share-btn" title="Compartir juego" aria-label="Compartir juego">
+            <button type="button" id="btn-share-app" class="share-btn" title="Compartir juego" aria-label="Compartir juego">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </button>
-            <button type="button" id="open-help" class="header-icon-btn" title="Ayuda" aria-label="Ayuda">
+            <button type="button" id="btn-help" class="header-icon-btn" title="Ayuda" aria-label="Ayuda">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/></svg>
             </button>
-            <button type="button" id="lang-toggle-btn" title="Cambiar idioma" aria-label="Cambiar idioma"></button>
+            <button type="button" id="lang-toggle-btn" title="Switch to English" aria-label="Switch to English"></button>
             <select id="lang-select" aria-label="Idioma" style="display:none;">
                 <option value="es" selected="">ES</option>
                 <option value="en">EN</option>
             </select>
         </div>
     </header>
-
-    <div id="setup">
-        <h2>Mirá tus 2 cartas iniciales:</h2>
-        <div class="grid" id="peek-grid"></div>
-        <label>Oponentes: <select id="opponents">
-            <option value="1" selected>1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-        </select></label>
-        <label>Dificultad: <select id="initial-difficulty">
-            <option value="facil">Fácil</option>
-            <option value="normal" selected>Normal</option>
-            <option value="dificil">Difícil</option>
-        </select></label>
-        <button id="start" type="button">Iniciar Juego</button>
-    </div>
-
     <div id="game">
         <div id="actions">
             <div id="deck">Mazo: <span id="deck-count"></span></div>
@@ -247,135 +226,154 @@
             pendingNextHand = false;
             messageEl.innerHTML = '';
             document.getElementById('scores').innerHTML = '<h2>Puntajes</h2><p><em>Todavía no se jugaron manos.</em></p>';
-            document.getElementById('game').style.display = 'none';
-            document.getElementById('setup').style.display = 'block';
+            
+            
     
-        // --- Coffee modal (donations.json) ---
-        const coffeeBtn = document.getElementById('btn-coffee');
-        const coffeeModal = document.getElementById('coffee-modal');
-        const closeCoffeeBtn = document.getElementById('btn-close-coffee');
-        const coffeeOptions = document.getElementById('coffee-options');
+        
+        // --- Coffee donations + animación (copiado de app.js Impostor) ---
+        const coffeeBtnEl = document.getElementById('btn-coffee');
+        const coffeeModalEl = document.getElementById('coffee-modal');
+        const closeCoffeeEl = document.getElementById('btn-close-coffee');
+        const coffeeOptsEl = document.getElementById('coffee-options');
 
-        async function openCoffeeModal() {
-            if (!coffeeModal) return;
-            coffeeModal.classList.remove('hidden');
-            if (coffeeOptions && coffeeOptions.children.length === 0) {
-                try {
-                    const res = await fetch('./data/donations.json', { cache: 'no-store' });
-                    const data = await res.json();
-                    if (data && data.enabled && Array.isArray(data.items)) {
-                        coffeeOptions.innerHTML = '';
-                        data.items.filter((i) => i.enabled).forEach((item) => {
-                            const a = document.createElement('a');
-                            a.className = 'coffee-pay-btn';
-                            a.href = item.url;
-                            a.target = '_blank';
-                            a.rel = 'noopener noreferrer';
-                            a.textContent = item.label;
-                            a.style.backgroundColor = item.color || '#4f46e5';
-                            a.style.color = item.textColor || '#ffffff';
-                            coffeeOptions.appendChild(a);
-                        });
+        (async function initCoffeePedro() {
+            if (!coffeeBtnEl || !coffeeModalEl || !coffeeOptsEl) return;
+            let activeItems = [];
+            try {
+                const res = await fetch('./data/donations.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const cfg = await res.json();
+                    if (cfg && cfg.enabled && Array.isArray(cfg.items)) {
+                        activeItems = cfg.items.filter((i) => i && i.enabled && i.url);
                     }
-                } catch (_) {
-                    coffeeOptions.innerHTML = '<p>No se pudieron cargar las opciones de apoyo.</p>';
                 }
-            }
-        }
-        coffeeBtn?.addEventListener('click', openCoffeeModal);
-        closeCoffeeBtn?.addEventListener('click', () => coffeeModal?.classList.add('hidden'));
-        coffeeModal?.addEventListener('click', (e) => {
-            if (e.target === coffeeModal) coffeeModal.classList.add('hidden');
-        });
+            } catch (_) {}
+            coffeeOptsEl.innerHTML = '';
+            activeItems.forEach((item) => {
+                const a = document.createElement('a');
+                a.className = 'coffee-pay-btn';
+                a.href = item.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = item.label || item.id || 'Apoyar';
+                a.style.backgroundColor = item.color || '#111827';
+                a.style.color = item.textColor || '#ffffff';
+                coffeeOptsEl.appendChild(a);
+            });
+            coffeeBtnEl.addEventListener('click', () => coffeeModalEl.classList.remove('hidden'));
+            closeCoffeeEl?.addEventListener('click', () => coffeeModalEl.classList.add('hidden'));
+            coffeeModalEl.addEventListener('click', (e) => {
+                if (e.target === coffeeModalEl) coffeeModalEl.classList.add('hidden');
+            });
 
-        // --- Share real (Web Share API + fallback copy) ---
-        const shareBtnReal = document.getElementById('share-btn');
-        const shareIconSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
-        const checkIconSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-        shareBtnReal?.addEventListener('click', async () => {
-            const url = window.location.href;
+            const coffeeSvg = coffeeBtnEl.querySelector('svg.coffee-icon');
+            if (coffeeSvg) {
+                const origStroke = coffeeSvg.getAttribute('stroke') || 'currentColor';
+                const cupOutline =
+                    '<defs><clipPath id="cup-clip-pedro"><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></clipPath></defs>' +
+                    '<rect class="coffee-liquid" clip-path="url(#cup-clip-pedro)" x="3" y="21" width="14" height="0" fill="#b07d56"/>' +
+                    '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/>' +
+                    '<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>' +
+                    '<line class="coffee-steam coffee-steam-1" x1="6" y1="2" x2="6" y2="5" opacity="0"/>' +
+                    '<line class="coffee-steam coffee-steam-2" x1="10" y1="2" x2="10" y2="5" opacity="0"/>' +
+                    '<line class="coffee-steam coffee-steam-3" x1="14" y1="2" x2="14" y2="5" opacity="0"/>';
+                const heartMarkup =
+                    '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
+                const setCupEmpty = () => {
+                    coffeeSvg.setAttribute('fill', 'none');
+                    coffeeSvg.setAttribute('stroke', origStroke);
+                    coffeeSvg.innerHTML = cupOutline;
+                };
+                const runCycle = () => {
+                    setCupEmpty();
+                    setTimeout(() => {
+                        const liq = coffeeSvg.querySelector('.coffee-liquid');
+                        const s1 = coffeeSvg.querySelector('.coffee-steam-1');
+                        const s2 = coffeeSvg.querySelector('.coffee-steam-2');
+                        const s3 = coffeeSvg.querySelector('.coffee-steam-3');
+                        if (liq) { liq.setAttribute('y', '9.5'); liq.setAttribute('height', '11.5'); }
+                        [s1, s2, s3].forEach((s) => { if (s) { s.setAttribute('y1', '5'); s.setAttribute('y2', '5'); s.setAttribute('opacity', '0'); } });
+                        setTimeout(() => {
+                            [s1, s2, s3].forEach((s) => { if (s) { s.setAttribute('y1', '2'); s.setAttribute('opacity', '1'); } });
+                        }, 200);
+                        setTimeout(() => {
+                            coffeeSvg.classList.add('is-edge');
+                            setTimeout(() => {
+                                coffeeSvg.innerHTML = heartMarkup;
+                                coffeeSvg.setAttribute('fill', '#e11d48');
+                                coffeeSvg.setAttribute('stroke', '#e11d48');
+                                coffeeSvg.classList.remove('is-edge');
+                                setTimeout(() => {
+                                    coffeeSvg.classList.add('is-edge');
+                                    setTimeout(() => {
+                                        setCupEmpty();
+                                        coffeeSvg.classList.remove('is-edge');
+                                        setTimeout(runCycle, 1200);
+                                    }, 250);
+                                }, 2500);
+                            }, 250);
+                        }, 4000);
+                    }, 1500);
+                };
+                runCycle();
+            }
+        })();
+
+        // --- Share app (copiado de app.js Impostor) ---
+        const shareBtnEl = document.getElementById('btn-share-app');
+        shareBtnEl?.addEventListener('click', async () => {
+            const lang = (document.getElementById('lang-select')?.value || 'es').slice(0, 2);
+            const text = lang === 'en'
+                ? "Let's play Pedro! It's free, ad-free, and plays right on your phone. Check it out:"
+                : '¡Juguemos a Pedro! Es gratis, sin anuncios y se juega desde el móvil. Entra aquí:';
+            const url = window.location.origin + window.location.pathname;
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: 'Juego del Pedro', url });
+                    await navigator.share({ title: 'Pedro', text: `${text}
+${url}` });
                     return;
-                } catch (_) {}
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
             }
             try {
-                await navigator.clipboard.writeText(url);
-                shareBtnReal.classList.add('copied');
-                shareBtnReal.innerHTML = checkIconSvg;
+                await navigator.clipboard.writeText(`${text} ${url}`);
+                const origTitle = shareBtnEl.title;
+                shareBtnEl.classList.add('copied');
+                shareBtnEl.title = lang === 'en' ? 'Link copied!' : '¡Enlace copiado!';
                 setTimeout(() => {
-                    shareBtnReal.classList.remove('copied');
-                    shareBtnReal.innerHTML = shareIconSvg;
+                    shareBtnEl.classList.remove('copied');
+                    shareBtnEl.title = origTitle;
                 }, 1800);
             } catch (_) {}
         });
 
-        // --- Idioma real (ES / EN) con bandera SVG ---
-        const I18N = {
-            es: {
-                drawDeck: 'Robar del Mazo',
-                drawDiscard: 'Robar del Pozo',
-                discard: 'Descartar',
-                swap: 'Cambiar',
-                pedro: 'Cantar Pedro',
-                mirror: 'Espejito',
-                viewScores: 'Ver Puntajes',
-                clearLog: 'Limpiar log',
-                newGame: 'Nueva partida',
-                copyDebug: 'Copiar debug',
-                start: 'Iniciar Juego',
-                coffeeTitle: '¿Te gusta Pedro?',
-                coffeeDesc: 'El juego es 100% gratis y sin anuncios. Si te ha sacado unas risas, puedes invitarme a un café de forma totalmente voluntaria.',
-            },
-            en: {
-                drawDeck: 'Draw from Deck',
-                drawDiscard: 'Draw from Discard',
-                discard: 'Discard',
-                swap: 'Swap',
-                pedro: 'Call Pedro',
-                mirror: 'Mirror',
-                viewScores: 'View Scores',
-                clearLog: 'Clear log',
-                newGame: 'New game',
-                copyDebug: 'Copy debug',
-                start: 'Start Game',
-                coffeeTitle: 'Like Pedro?',
-                coffeeDesc: 'This game is 100% free and ad-free. If it made you smile, you can optionally buy me a coffee.',
-            },
-        };
-        const langToggle = document.getElementById('lang-toggle-btn');
-        const langSel = document.getElementById('lang-select');
-        function applyPedroLang(lang) {
-            const t = I18N[lang] || I18N.es;
-            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-            setText('draw-deck', t.drawDeck);
-            setText('draw-discard', t.drawDiscard);
-            setText('discard-btn', t.discard);
-            setText('swap', t.swap);
-            setText('pedro', t.pedro);
-            setText('mirror-btn', t.mirror);
-            setText('view-scores', t.viewScores);
-            setText('clear-log', t.clearLog);
-            setText('new-game-btn', t.newGame);
-            setText('copy-debug-btn', t.copyDebug);
-            setText('start', t.start);
-            setText('coffee-modal-title', t.coffeeTitle);
-            setText('coffee-modal-desc', t.coffeeDesc);
-            if (langToggle) {
-                langToggle.innerHTML = lang === 'en'
-                    ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" fill="#1d4ed8"/><path d="M0 0L24 24M24 0L0 24" stroke="#fff" stroke-width="4"/><path d="M0 0L24 24M24 0L0 24" stroke="#dc2626" stroke-width="2"/><path d="M12 0V24M0 12H24" stroke="#fff" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#dc2626" stroke-width="3.5"/></svg>'
-                    : '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="6" y="0" fill="#dc2626"/><rect width="24" height="12" y="6" fill="#facc15"/><rect width="24" height="6" y="18" fill="#dc2626"/></svg>';
+        // --- Bandera invertida (copiado de syncInvertedLangFlag Impostor) ---
+        const langBtnEl = document.getElementById('lang-toggle-btn');
+        const langSelEl = document.getElementById('lang-select');
+        const SVG_FLAG_ES = '<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fes"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#fes)"><rect width="24" height="6" y="0" fill="#aa151b"/><rect width="24" height="12" y="6" fill="#f1bf00"/><rect width="24" height="6" y="18" fill="#aa151b"/></g></svg>';
+        const SVG_FLAG_EN = '<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fen"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#fen)"><rect width="24" height="24" fill="#012169"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#fff" stroke-width="5"/><path d="M0,0 L24,24 M24,0 L0,24" stroke="#C8102E" stroke-width="2.5"/><path d="M12,0 V24 M0,12 H24" stroke="#fff" stroke-width="6"/><path d="M12,0 V24 M0,12 H24" stroke="#C8102E" stroke-width="3.5"/></g></svg>';
+        function syncInvertedLangFlagPedro() {
+            if (!langBtnEl || !langSelEl) return;
+            const current = langSelEl.value || 'es';
+            if (current === 'es') {
+                langBtnEl.innerHTML = SVG_FLAG_EN;
+                langBtnEl.title = 'Switch to English';
+            } else {
+                langBtnEl.innerHTML = SVG_FLAG_ES;
+                langBtnEl.title = 'Cambiar a Español';
             }
         }
-        applyPedroLang(langSel?.value || 'es');
-        langToggle?.addEventListener('click', () => {
-            if (!langSel) return;
-            langSel.value = langSel.value === 'es' ? 'en' : 'es';
-            applyPedroLang(langSel.value);
+        syncInvertedLangFlagPedro();
+        langBtnEl?.addEventListener('click', () => {
+            if (!langSelEl) return;
+            langSelEl.value = langSelEl.value === 'es' ? 'en' : 'es';
+            syncInvertedLangFlagPedro();
+            if (typeof applyPedroLang === 'function') applyPedroLang(langSelEl.value);
         });
 
-        initPeek();
+        totalPlayers = 2;
+        startIntegratedPeek(true);
         });
         document.getElementById('clear-log').addEventListener('click', () => {
             messageEl.innerHTML = '';
@@ -383,7 +381,8 @@
         viewScoresBtn.addEventListener('click', () => {
             showModal(document.getElementById('scores').innerHTML);
         });
-        openHelpBtn.addEventListener('click', async () => {
+        document.getElementById('btn-help')?.addEventListener('click', () => openHelpBtn.click());
+        openHelpBtn?.addEventListener('click', async () => {
             showModal('<p>Cargando reglamento...</p>');
             const html = await loadHelpRulesHtml();
             showModal(html);
@@ -578,7 +577,7 @@
             }
 
             currentPlayer = totalPlayers - 1;
-            document.getElementById('setup').style.display = 'none';
+            
             document.getElementById('game').style.display = 'block';
             if (debugCheckbox.checked) {
                 document.getElementById('difficulty-label').style.display = 'inline';
@@ -617,7 +616,7 @@
             }
 
             currentPlayer = totalPlayers - 1;
-            document.getElementById('setup').style.display = 'none';
+            
             document.getElementById('game').style.display = 'block';
             if (debugCheckbox.checked) {
                 document.getElementById('difficulty-label').style.display = 'inline';

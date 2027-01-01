@@ -412,3 +412,17 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+/* === v0.0.28: Animación café (Impostor) === */
+.coffee-icon {
+  transition: transform 0.25s ease;
+  transform-style: preserve-3d;
+}
+.coffee-icon.is-edge {
+  transform: rotateY(90deg);
+}
+.coffee-liquid {
+  transition: y 1.8s ease-in-out, height 1.8s ease-in-out;
+}
+.coffee-steam {
+  transition: y1 0.8s ease-out, opacity 0.8s ease-out;
+}
