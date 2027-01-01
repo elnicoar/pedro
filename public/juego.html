@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.18</span>
+        <span id="app-version">v0.0.19</span>
     </div>
 
     <div id="setup">
@@ -96,7 +96,6 @@
         let history = [];
         let eventLog = [];
         let turnActionTaken = false;
-            eventLog = [];
         let lastSwapped = null;
         let pedroCaller = null;
         let pedroPendingFor = null;
@@ -608,6 +607,7 @@
                 messageEl.innerHTML += `<div class="debug">[IA] ${p.name}: ${reason}</div>`;
             }, 300);
 
+            logEvent('ai_turn', `${p.name}: ${reason}`);
             drawnCard = null;
             nextTurn();
         }
@@ -703,6 +703,9 @@
                 pedroBtn.disabled = pedroPendingFor === 0 || (pedroCaller !== null && pedroCaller !== 0);
                 pedroBtn.textContent = 'Cantar Pedro';
             }
+            if (currentPlayer === 0 && nextAiBtn) {
+                nextAiBtn.style.display = 'none';
+            }
             document.getElementById('deck-count').textContent = deck.length;
             const top = discard[discard.length - 1] || 'Vacío';
             const topSpan = document.getElementById('discard-top');
@@ -712,7 +715,6 @@
             if (drawnCard && currentPlayer === 0) {
                 const color = isRedCard(drawnCard) ? 'red' : '';
                 messageEl.innerHTML += ` | Robada: <span class="${color}">${drawnCard}</span>`;
-            }
             }
             renderStateInspector();
 
