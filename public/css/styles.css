@@ -1002,3 +1002,18 @@ header .brand h1 {
   color: transparent !important;
   border: 2px solid #ffffff !important;
 }
+/* === v0.0.54: Tamaño uniforme .card (68x96), reverso copiado y vuelos más lentos === */
+.card {
+  width: 68px;
+  height: 96px;
+  box-sizing: border-box;
+}
+.pile-card.deck-pile,
+.flying-card.face-down {
+  background: linear-gradient(135deg, #4f46e5, #3730a3) !important;
+  color: transparent !important;
+  border: 2px solid #ffffff !important;
+}
+.flying-card {
+  transition: transform 1700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease !important;
+}

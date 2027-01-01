@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.53</span>
+                    <span id="app-version" class="app-version-badge">v0.0.54</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.53');
+        console.log('[Pedro] v0.0.54');
 
         let deck = [];
         let discard = [];
@@ -444,7 +444,7 @@
             const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
             messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
-            await sleep(550);
+            await sleep(1100);
 
             ensureDeckForDraw();
             const card = deck.pop();
@@ -465,27 +465,27 @@
 
             messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo...`;
             const targetEl = swapIdx > -1 ? oppCards[swapIdx] : discardEl;
-            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 980 });
-            await sleep(450);
+            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 1850 });
+            await sleep(950);
 
             if (swapIdx > -1) {
                 const old = p.hand[swapIdx].card;
                 p.hand[swapIdx].card = card;
                 p.hand[swapIdx].known = card;
                 messageEl.innerHTML = `<strong>${p.name}</strong> cambia una carta de su mano y descarta al pozo...`;
-                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 950 });
+                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 1800 });
                 discard.push(old);
                 lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
                 if (oppCards[swapIdx]) {
                     oppCards[swapIdx].classList.add('ai-move-highlight');
-                    await sleep(1400);
+                    await sleep(2000);
                     oppCards[swapIdx]?.classList.remove('ai-move-highlight');
                 }
             } else {
                 discard.push(card);
                 lastSwapped = null;
                 messageEl.innerHTML = `<strong>${p.name}</strong> descarta la carta robada.`;
-                await sleep(750);
+                await sleep(1350);
             }
             scheduleAiMirrorWindow();
             drawnCard = null;
@@ -498,7 +498,7 @@
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
             el.style.display = 'block';
             el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
-                version: '0.0.53',
+                version: '0.0.54',
                 currentPlayer,
                 initialPeekPhase,
                 deckCount: deck.length,
@@ -722,8 +722,8 @@
                 pendingAbility = null;
                 pendingSwapTarget = null;
                 Promise.all([
-                    animateCardFlight(ownEl, oppEl, { faceUp: false, durationMs: 620 }),
-                    animateCardFlight(oppEl, ownEl, { faceUp: false, durationMs: 620 }),
+                    animateCardFlight(ownEl, oppEl, { faceUp: false, durationMs: 1800 }),
+                    animateCardFlight(oppEl, ownEl, { faceUp: false, durationMs: 1800 }),
                 ]).then(() => {
                     swapCardsBlind(players, 0, cardIdx, tIdx, tCardIdx);
                     nextTurn();
@@ -743,7 +743,7 @@
             const card = deck.pop();
             const fromEl = document.getElementById('deck-card');
             const playerGrid = document.querySelector('#players > div:first-child .grid');
-            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 520 });
+            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
             drawnCard = card;
             drawnFromDeck = true;
             turnActionTaken = true;
@@ -754,7 +754,7 @@
             const card = discard.pop();
             const fromEl = document.getElementById('discard-card');
             const playerGrid = document.querySelector('#players > div:first-child .grid');
-            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 520 });
+            await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
             drawnCard = card;
             drawnFromDeck = false;
             turnActionTaken = true;
@@ -768,7 +768,7 @@
             const toEl = document.getElementById('discard-card');
             drawnCard = null;
             drawnFromDeck = false;
-            await animateCardFlight(fromEl, toEl, { faceUp: true, label: card, durationMs: 520 });
+            await animateCardFlight(fromEl, toEl, { faceUp: true, label: card, durationMs: 1650 });
             discard.push(card);
             lastSwapped = null;
             scheduleAiMirrorWindow();
