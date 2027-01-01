@@ -9,68 +9,77 @@
 </head>
 <body>
     <div class="container">
-<header class="topbar-sticky" id="debug-bar">
-        <div class="topbar-brand">
-            <span aria-hidden="true">♠</span>
-            <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.33</span>
-        </div>
-        <div class="header-actions">
-            <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
-            <label id="difficulty-label" style="display:inline-flex;align-items:center;gap:0.25rem;font-size:0.85rem;">
-                <select id="difficulty" aria-label="Dificultad">
-                    <option value="facil">Fácil</option>
-                    <option value="normal" selected="">Normal</option>
-                    <option value="dificil">Difícil</option>
+        <header id="debug-bar">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">♠</span>
+                <div class="brand-text">
+                    <h1 data-i18n="appTitle">Pedro</h1>
+                    <span id="app-version" class="app-version-badge">v0.0.34</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <label style="font-size:0.82rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
+                <label id="difficulty-label" style="display:none;align-items:center;gap:0.25rem;font-size:0.82rem;">
+                    <select id="difficulty" aria-label="Dificultad">
+                        <option value="facil">Fácil</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="dificil">Difícil</option>
+                    </select>
+                </label>
+                <button id="btn-coffee" type="button" class="coffee-header-btn" title="Invítame a un café">
+                    <svg class="coffee-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                    <span class="coffee-label" data-i18n="coffeeBtn">Café</span>
+                </button>
+                <button type="button" id="btn-share-app" class="icon-btn share-btn" title="Compartir juego" aria-label="Compartir juego">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </button>
+                <button type="button" id="btn-help" class="header-icon-btn" aria-label="Ayuda" title="Ayuda">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16"></line><circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"></circle></svg>
+                </button>
+                <button id="lang-toggle-btn" type="button" aria-label="Cambiar idioma" title="Cambiar idioma"></button>
+                <select id="lang-select" aria-label="Language" style="display:none;">
+                    <option value="es" selected>Español</option>
+                    <option value="en">English</option>
                 </select>
-            </label>
-            <button type="button" id="btn-coffee" class="coffee-header-btn" title="Invítame a un café">
-                <svg class="coffee-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
-                <span class="coffee-label">Café</span>
-            </button>
-            <button type="button" id="btn-share-app" class="share-btn" title="Compartir juego" aria-label="Compartir juego">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </button>
-            <button type="button" id="btn-help" class="header-icon-btn" title="Ayuda" aria-label="Ayuda">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/></svg>
-            </button>
-            <button type="button" id="lang-toggle-btn" title="Switch to English" aria-label="Switch to English"></button>
-            <select id="lang-select" aria-label="Idioma" style="display:none;">
-                <option value="es" selected="">ES</option>
-                <option value="en">EN</option>
-            </select>
-        </div>
-    </header>
-    <div id="game">
-        <div id="actions">
-            <div id="deck">Mazo: <span id="deck-count"></span></div>
-            <div id="discard">Pozo: <span id="discard-top"></span></div>
-            <button id="draw-deck" type="button">Robar del Mazo</button>
-            <button id="draw-discard" type="button">Robar del Pozo</button>
-            <button id="discard-btn" type="button">Descartar</button>
-            <button id="swap" type="button">Cambiar</button>
-            <button id="pedro" type="button">Cantar Pedro</button>
-            <button id="mirror-btn" type="button">Espejito</button>
-            <button id="view-scores" type="button">Ver Puntajes</button>
-            <button id="clear-log" type="button">Limpiar log</button>
-            <button id="new-game-btn" type="button">Nueva partida</button>
-            <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
-            <button id="next-ai" type="button">Siguiente Movimiento AI</button>
-            <div id="message"></div>
-        </div>
-        <div id="players"></div>
-        <div id="scores"></div>
-        <div id="state-inspector" style="display:none;margin-top:16px;padding:10px 12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;"></div>
-    </div>
+            </div>
+        </header>
 
-    <div id="modal" aria-hidden="true">
-        <div id="modal-inner">
-            <div id="modal-content"></div>
-            <button id="close-modal" type="button">Cerrar</button>
+        <div id="game">
+            <div id="actions">
+                <div id="deck">Mazo: <span id="deck-count"></span></div>
+                <div id="discard">Pozo: <span id="discard-top"></span></div>
+                <button id="draw-deck" type="button">Robar del Mazo</button>
+                <button id="draw-discard" type="button">Robar del Pozo</button>
+                <button id="discard-btn" type="button">Descartar</button>
+                <button id="swap" type="button">Cambiar</button>
+                <button id="pedro" type="button">Cantar Pedro</button>
+                <button id="mirror-btn" type="button">Espejito</button>
+                <button id="view-scores" type="button">Ver Puntajes</button>
+                <button id="clear-log" type="button">Limpiar log</button>
+                <button id="new-game-btn" type="button">Nueva partida</button>
+                <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
+                <button id="next-ai" type="button">Siguiente Movimiento AI</button>
+                <div id="message"></div>
+            </div>
+            <div id="players"></div>
+            <div id="scores"></div>
+            <div id="state-inspector" style="display:none;margin-top:16px;padding:10px 12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;"></div>
+        </div>
+
+        <div id="modal" aria-hidden="true">
+            <div id="modal-inner">
+                <div id="modal-content"></div>
+                <button id="close-modal" type="button">Cerrar</button>
+            </div>
         </div>
     </div>
 
-    </div>
     <div id="coffee-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coffee-modal-title">
         <div class="coffee-modal-box">
             <div class="help-modal-header">
@@ -79,6 +88,17 @@
             </div>
             <p id="coffee-modal-desc" class="coffee-desc">El juego es 100% gratis y sin anuncios. Si te ha sacado unas risas, puedes invitarme a un café de forma totalmente voluntaria.</p>
             <div id="coffee-options" class="coffee-options"></div>
+        </div>
+    </div>
+
+    <div id="cookie-banner" class="cookie-banner hidden" role="region" aria-label="Cookies">
+        <p class="cookie-banner-text">
+            Usamos cookies técnicas y de medición opcionales.
+            <button type="button" id="btn-cookie-policy" class="cookie-policy-link">Más información</button>
+        </p>
+        <div class="cookie-banner-actions">
+            <button type="button" id="btn-cookie-reject" class="cookie-btn cookie-btn-reject">Rechazar</button>
+            <button type="button" id="btn-cookie-accept" class="cookie-btn cookie-btn-accept">Aceptar</button>
         </div>
     </div>
 
@@ -104,9 +124,8 @@
         let currentPlayer = 0;
         let selectedCard = null;
         let drawnCard = null;
-        let humanHand = [];
         let difficulty = 'normal';
-        let totalPlayers = 0;
+        let totalPlayers = 2;
         let history = [];
         let eventLog = [];
         let turnActionTaken = false;
@@ -115,9 +134,9 @@
         let pedroPendingFor = null;
         let pendingNextHand = false;
         let drawnFromDeck = false;
-        let pendingAbility = null; // 'peek-own' | 'peek-other' | 'swap-9-target' | 'swap-9-own'
+        let pendingAbility = null;
         let pendingSwapTarget = null;
-        let temporaryPeek = null; // { playerIdx, cardIdx, card }
+        let temporaryPeek = null;
         let mirrorWindowToken = 0;
         let mirrorTimers = [];
         let initialPeekPhase = false;
@@ -126,25 +145,22 @@
 
         const debugCheckbox = document.getElementById('debug-mode');
         const difficultySelect = document.getElementById('difficulty');
-        const initialDifficulty = document.getElementById('initial-difficulty');
-        const opponentsSelect = document.getElementById('opponents');
         const nextAiBtn = document.getElementById('next-ai');
         const modal = document.getElementById('modal');
         const modalContent = document.getElementById('modal-content');
         const closeModal = document.getElementById('close-modal');
         const viewScoresBtn = document.getElementById('view-scores');
-        const openHelpBtn = document.getElementById('open-help');
         const messageEl = document.getElementById('message');
         document.getElementById('app-version').textContent = `v${APP_VERSION}`;
 
-                function logEvent(type, detail) {
-            eventLog.push({
-                t: new Date().toISOString(),
-                currentPlayer,
-                type,
-                detail,
-            });
+        function logEvent(type, detail) {
+            eventLog.push({ t: new Date().toISOString(), currentPlayer, type, detail });
             if (eventLog.length > 300) eventLog.shift();
+        }
+
+        function clearMirrorTimers() {
+            mirrorTimers.forEach((id) => clearTimeout(id));
+            mirrorTimers = [];
         }
 
         function showModal(html, { isHandEnd = false } = {}) {
@@ -160,82 +176,478 @@
             modal.setAttribute('aria-hidden', 'true');
             if (pendingNextHand) {
                 pendingNextHand = false;
-                newHand();
+                startIntegratedPeek(false);
+            }
+        }
+        closeModal.addEventListener('click', hideModal);
+
+        function ensureDeckForDraw() {
+            if (deck.length === 0 && discard.length > 1) {
+                const refilled = refillDeckFromDiscard(deck, discard);
+                deck = refilled.deck;
+                discard = refilled.discard;
             }
         }
 
-        closeModal.addEventListener('click', hideModal);
-        document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
-            const payload = {
-                version: APP_VERSION,
-                timestamp: new Date().toISOString(),
-                state: {
-                    currentPlayer,
-                    selectedCard,
-                    drawnCard,
-                    drawnFromDeck,
-                    turnActionTaken,
-                    pendingAbility,
-                    pedroCaller,
-                    pedroPendingFor,
-                    mirrorWindowToken,
-                    deckCount: deck.length,
-                    discardTop: discard[discard.length - 1] ?? null,
-                    discardLength: discard.length,
-                },
-                scoresHistory: history,
-                eventLog,
-                players: players.map((p) => ({
-                    name: p.name,
-                    hand: p.hand.map((c) => (c ? { card: c.card, viewed: c.viewed, known: c.known } : null)),
-                    memory: p.memory,
-                })),
-                messageLogHtml: messageEl.innerHTML,
-            };
-            const text = JSON.stringify(payload, null, 2);
-            try {
-                await navigator.clipboard.writeText(text);
-                messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados al portapapeles.</div>';
-            } catch (_) {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                messageEl.innerHTML += '<div class="debug">[DEBUG] Historial y estado copiados (fallback).</div>';
-            }
-        });
-        document.getElementById('new-game-btn')?.addEventListener('click', () => {
+        function changeOpponentCount(nextOpps) {
+            const clamped = Math.max(1, Math.min(5, Number(nextOpps) || 1));
+            totalPlayers = clamped + 1;
             clearMirrorTimers();
             mirrorWindowToken += 1;
             history = [];
             eventLog = [];
-            players = [];
-            deck = [];
-            discard = [];
+            startIntegratedPeek(true);
+        }
+
+        function startIntegratedPeek(initial = false) {
+            clearMirrorTimers();
+            mirrorWindowToken += 1;
+            pedroCaller = null;
+            pedroPendingFor = null;
+            lastSwapped = null;
             drawnCard = null;
             selectedCard = null;
             turnActionTaken = false;
             pendingAbility = null;
             pendingSwapTarget = null;
             temporaryPeek = null;
-            pedroCaller = null;
-            pedroPendingFor = null;
+            initialPeekPhase = true;
+            initialPeekCount = 0;
+            if (initial) logEvent('hand_start', 'Mano inicial iniciada (peek integrado)');
+
+            const count = Math.max(2, Math.min(6, Number(totalPlayers) || 2));
+            totalPlayers = count;
+            deck = createDeck(count);
+            discard = [deck.pop()];
+            players = [];
+            aiPeekMarks = [];
+
+            for (let i = 0; i < count; i += 1) {
+                const hand = [];
+                for (let j = 0; j < 4; j += 1) {
+                    hand.push({ card: deck.pop(), viewed: false, known: null });
+                }
+                const memory = Array.from({ length: count }, () => Array(4).fill(null));
+                players.push({ hand, name: i === 0 ? 'Vos' : `Oponente ${i}`, memory });
+                if (i > 0) {
+                    hand[0].known = hand[0].card;
+                    hand[1].known = hand[1].card;
+                    aiPeekMarks.push({ playerIdx: i, cardIdx: 0 }, { playerIdx: i, cardIdx: 1 });
+                }
+            }
+            currentPlayer = count - 1;
+            renderScores();
+            render();
+        }
+
+        function finalizeHand(cantorIdx) {
+            const entry = scoreHandEnd(players, cantorIdx);
+            history.push(entry);
+            if (history.length > 5) history.shift();
+            renderScores();
+            showModal(document.getElementById('scores').innerHTML, { isHandEnd: true });
+        }
+
+        function renderScores() {
+            const scoresDiv = document.getElementById('scores');
+            scoresDiv.innerHTML = '<h2>Puntajes</h2>';
+            if (history.length === 0) {
+                scoresDiv.innerHTML += '<p><em>Todavía no se jugaron manos.</em></p>';
+                return;
+            }
+            const table = document.createElement('table');
+            let header = '<tr><th>Jugador</th>';
+            for (let i = 1; i <= history.length; i += 1) header += `<th>Mano ${i}</th>`;
+            header += '<th>Total</th></tr>';
+            table.innerHTML = header;
+
+            const totals = Array(players.length).fill(0);
+            players.forEach((p, idx) => {
+                let row = `<tr><td>${p.name}</td>`;
+                let total = 0;
+                history.forEach((h) => {
+                    total += h.adjusted[idx];
+                    row += `<td>${h.details[idx]}</td>`;
+                });
+                row += `<td>${total}</td></tr>`;
+                totals[idx] = total;
+                table.innerHTML += row;
+            });
+            scoresDiv.appendChild(table);
+        }
+
+        function getAiMirrorDelayMs() {
+            if (difficulty === 'dificil') return 1100 + Math.random() * 900;
+            if (difficulty === 'facil') return 3800 + Math.random() * 2000;
+            return 2200 + Math.random() * 1400;
+        }
+
+        function scheduleAiMirrorWindow() {
+            clearMirrorTimers();
+            const token = ++mirrorWindowToken;
+            const topDiscard = discard[discard.length - 1];
+            if (!topDiscard || players.length === 0) return;
+
+            for (let aiIdx = 1; aiIdx < players.length; aiIdx += 1) {
+                const p = players[aiIdx];
+                const matchIdx = p.hand.findIndex((c, cIdx) => {
+                    if (!c || !c.card) return false;
+                    const known = c.known || p.memory[aiIdx]?.[cIdx];
+                    return known && cardsMatchRank(known, topDiscard);
+                });
+                if (matchIdx === -1) continue;
+
+                const timerId = setTimeout(() => {
+                    if (token !== mirrorWindowToken || pendingAbility) return;
+                    const currentTop = discard[discard.length - 1];
+                    const candidate = p.hand[matchIdx];
+                    if (!candidate || !currentTop) return;
+                    if (cardsMatchRank(candidate.card, currentTop)) {
+                        const removedCard = candidate.card;
+                        p.hand[matchIdx] = null;
+                        discard.push(removedCard);
+                        clearMirrorTimers();
+                        if (p.hand.every((item) => !item || !item.card) && pedroCaller === null) {
+                            pedroCaller = aiIdx;
+                            messageEl.innerHTML = `<div class="debug">¡Espejito de ${p.name}! Cantó Pedro.</div>`;
+                        }
+                        render();
+                        scheduleAiMirrorWindow();
+                    } else {
+                        ensureDeckForDraw();
+                        const penCard = deck.pop();
+                        if (penCard) applyPenaltyCard(players, aiIdx, penCard);
+                        render();
+                    }
+                }, getAiMirrorDelayMs());
+                mirrorTimers.push(timerId);
+            }
+        }
+
+        function nextTurn() {
+            currentPlayer = (currentPlayer + 1) % players.length;
+            turnActionTaken = false;
+            selectedCard = null;
+            drawnCard = null;
+            drawnFromDeck = false;
+            pendingAbility = null;
+            pendingSwapTarget = null;
+            temporaryPeek = null;
             lastSwapped = null;
-            pendingNextHand = false;
+
+            if (pedroPendingFor === currentPlayer && pedroCaller === null) {
+                pedroCaller = currentPlayer;
+                pedroPendingFor = null;
+            } else if (pedroCaller === currentPlayer) {
+                finalizeHand(pedroCaller);
+                return;
+            }
+
+            render();
+            messageEl.innerHTML = `<strong>Turno de ${players[currentPlayer].name}</strong>`;
+            if (currentPlayer !== 0) {
+                if (debugCheckbox.checked && nextAiBtn) {
+                    nextAiBtn.style.display = 'inline';
+                } else {
+                    aiTurn();
+                }
+            }
+        }
+
+        function aiTurn() {
+            const p = players[currentPlayer];
+            ensureDeckForDraw();
+            drawnCard = deck.pop();
+            if (!drawnCard) return nextTurn();
+            const drawnVal = getCardValue(drawnCard);
+            let swapIdx = -1;
+            let maxVal = -1;
+            p.hand.forEach((c, idx) => {
+                if (!c || !c.card) return;
+                const val = c.known !== null ? getCardValue(c.known) : 6;
+                if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
+            });
+            if (swapIdx > -1) {
+                const old = p.hand[swapIdx].card;
+                p.hand[swapIdx].card = drawnCard;
+                p.hand[swapIdx].known = drawnCard;
+                discard.push(old);
+                lastSwapped = { player: currentPlayer, pos: swapIdx, val: drawnCard };
+            } else {
+                discard.push(drawnCard);
+                lastSwapped = null;
+            }
+            scheduleAiMirrorWindow();
+            drawnCard = null;
+            nextTurn();
+        }
+
+        function renderStateInspector() {
+            const el = document.getElementById('state-inspector');
+            if (!el) return;
+            if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
+            el.style.display = 'block';
+            el.textContent = '[STATE INSPECTOR]\n' + JSON.stringify({
+                version: APP_VERSION,
+                currentPlayer,
+                initialPeekPhase,
+                deckCount: deck.length,
+                discardTop: discard[discard.length - 1] ?? null,
+            }, null, 2);
+        }
+
+        function render() {
+            document.getElementById('peek-inline-banner')?.remove();
+            if (initialPeekPhase) {
+                const gameEl = document.getElementById('game');
+                const banner = document.createElement('div');
+                banner.id = 'peek-inline-banner';
+                banner.className = 'peek-inline-banner';
+                const remaining = Math.max(0, 2 - initialPeekCount);
+                banner.innerHTML = `<div><strong>Mirada inicial:</strong> elegí ${remaining} carta${remaining === 1 ? '' : 's'} de tu mano. Las cartas en gris son las que miraron los oponentes.</div>`;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = initialPeekCount >= 2 ? 'Comenzar mano' : 'Saltar / Comenzar mano';
+                btn.addEventListener('click', () => {
+                    initialPeekPhase = false;
+                    temporaryPeek = null;
+                    document.getElementById('peek-inline-banner')?.remove();
+                    nextTurn();
+                });
+                banner.appendChild(btn);
+                gameEl?.prepend(banner);
+            }
+
+            const debug = debugCheckbox.checked;
+            const playersDiv = document.getElementById('players');
+            playersDiv.innerHTML = '';
+
+            players.forEach((p, idx) => {
+                const div = document.createElement('div');
+                const tag = pedroCaller === idx ? ' · <strong>PEDRO</strong>' : '';
+                const headerRow = document.createElement('div');
+                headerRow.className = 'player-header-row';
+                const h2 = document.createElement('h2');
+                h2.innerHTML = `${p.name}${tag}`;
+                headerRow.appendChild(h2);
+
+                if (idx === 1) {
+                    const oppCount = Math.max(1, players.length - 1);
+                    const stepper = document.createElement('div');
+                    stepper.className = 'opponent-stepper';
+                    const minusBtn = document.createElement('button');
+                    minusBtn.type = 'button';
+                    minusBtn.textContent = '−';
+                    minusBtn.disabled = oppCount <= 1;
+                    minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
+                    const countLbl = document.createElement('span');
+                    countLbl.className = 'opponent-count-label';
+                    countLbl.textContent = `${oppCount}/5`;
+                    const plusBtn = document.createElement('button');
+                    plusBtn.type = 'button';
+                    plusBtn.textContent = '+';
+                    plusBtn.disabled = oppCount >= 5;
+                    plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
+                    stepper.append(minusBtn, countLbl, plusBtn);
+                    headerRow.appendChild(stepper);
+                }
+                div.appendChild(headerRow);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid' + (p.hand.length > 4 ? ' expanded' : '');
+                p.hand.forEach((c, cIdx) => {
+                    const row = Math.floor(cIdx / 2);
+                    const col = cIdx % 2;
+                    const posLabel = POSITIONS[row]?.[col] ?? `P${cIdx + 1}`;
+                    const cardDiv = document.createElement('div');
+                    if (!c || !c.card) {
+                        cardDiv.className = 'card empty';
+                        cardDiv.innerHTML = `<div class="pos-label">${posLabel} · vacío</div>`;
+                        grid.appendChild(cardDiv);
+                        return;
+                    }
+                    const isSelected = idx === 0 && selectedCard === cIdx;
+                    const isPeeked = (temporaryPeek && temporaryPeek.playerIdx === idx && temporaryPeek.cardIdx === cIdx) || (initialPeekPhase && idx === 0 && c.viewed);
+                    const isAiGray = initialPeekPhase && idx > 0 && aiPeekMarks.some((m) => m.playerIdx === idx && m.cardIdx === cIdx);
+                    const showFace = debug || isPeeked;
+                    cardDiv.className = 'card' + (showFace ? (isRedCard(c.card) ? ' red' : '') : ' hidden') + (isSelected ? ' selected' : '') + (isPeeked ? ' peeked' : '') + (isAiGray ? ' ai-peeked-gray' : '');
+                    cardDiv.textContent = showFace ? c.card : '';
+                    if (!showFace && idx === 0) {
+                        const label = document.createElement('div');
+                        label.className = 'pos-label';
+                        label.textContent = posLabel;
+                        cardDiv.appendChild(label);
+                    }
+                    cardDiv.addEventListener('click', () => handleCardClick(idx, cIdx));
+                    grid.appendChild(cardDiv);
+                });
+                div.appendChild(grid);
+                playersDiv.appendChild(div);
+            });
+
+            document.getElementById('deck-count').textContent = deck.length;
+            const top = discard[discard.length - 1] || 'Vacío';
+            const topSpan = document.getElementById('discard-top');
+            topSpan.textContent = top;
+            topSpan.className = isRedCard(top) ? 'red' : '';
+            if (drawnCard && currentPlayer === 0) {
+                messageEl.innerHTML += ` | Robada: <span class="${isRedCard(drawnCard) ? 'red' : ''}">${drawnCard}</span>`;
+            }
+            renderStateInspector();
+        }
+
+        function handleCardClick(playerIdx, cardIdx) {
+            if (initialPeekPhase) {
+                if (playerIdx !== 0) return;
+                const slot = players[0]?.hand?.[cardIdx];
+                if (!slot || !slot.card || slot.viewed || initialPeekCount >= 2) return;
+                slot.viewed = true;
+                slot.known = slot.card;
+                initialPeekCount += 1;
+                temporaryPeek = { playerIdx: 0, cardIdx, card: slot.card };
+                render();
+                return;
+            }
+            if (pendingAbility === 'peek-own' && playerIdx === 0) {
+                const card = players[0].hand[cardIdx].card;
+                players[0].hand[cardIdx].known = card;
+                temporaryPeek = { playerIdx: 0, cardIdx, card };
+                pendingAbility = null;
+                render();
+                setTimeout(() => nextTurn(), 1200);
+                return;
+            }
+            if (pendingAbility === 'peek-other' && playerIdx !== 0) {
+                const card = players[playerIdx].hand[cardIdx].card;
+                players[0].memory[playerIdx][cardIdx] = card;
+                temporaryPeek = { playerIdx, cardIdx, card };
+                pendingAbility = null;
+                render();
+                setTimeout(() => nextTurn(), 1200);
+                return;
+            }
+            if (pendingAbility === 'swap-9-target' && playerIdx !== 0) {
+                pendingSwapTarget = { playerIdx, cardIdx };
+                pendingAbility = 'swap-9-own';
+                render();
+                return;
+            }
+            if (pendingAbility === 'swap-9-own' && playerIdx === 0 && pendingSwapTarget) {
+                swapCardsBlind(players, 0, cardIdx, pendingSwapTarget.playerIdx, pendingSwapTarget.cardIdx);
+                pendingAbility = null;
+                pendingSwapTarget = null;
+                nextTurn();
+                return;
+            }
+            if (playerIdx === 0 && !pendingAbility) {
+                selectedCard = cardIdx;
+                render();
+            }
+        }
+
+        document.getElementById('draw-deck')?.addEventListener('click', () => {
+            if (drawnCard || currentPlayer !== 0 || pendingAbility) return;
+            ensureDeckForDraw();
+            if (!deck.length) return;
+            drawnCard = deck.pop();
+            drawnFromDeck = true;
+            turnActionTaken = true;
+            render();
+        });
+        document.getElementById('draw-discard')?.addEventListener('click', () => {
+            if (drawnCard || currentPlayer !== 0 || pendingAbility || !discard.length) return;
+            drawnCard = discard.pop();
+            drawnFromDeck = false;
+            turnActionTaken = true;
+            render();
+        });
+        document.getElementById('discard-btn')?.addEventListener('click', () => {
+            if (!drawnCard || currentPlayer !== 0 || pendingAbility) return;
+            const card = drawnCard;
+            const fromDeck = drawnFromDeck;
+            discard.push(card);
+            lastSwapped = null;
+            drawnCard = null;
+            drawnFromDeck = false;
+            scheduleAiMirrorWindow();
+            const rank = getRank(card);
+            if (fromDeck && rank === '7') { pendingAbility = 'peek-own'; render(); return; }
+            if (fromDeck && rank === '8') { pendingAbility = 'peek-other'; render(); return; }
+            if (fromDeck && rank === '9') { pendingAbility = 'swap-9-target'; render(); return; }
+            nextTurn();
+        });
+        document.getElementById('swap')?.addEventListener('click', () => {
+            if (!drawnCard || selectedCard === null || currentPlayer !== 0) return;
+            const slot = players[0].hand[selectedCard];
+            if (!slot || !slot.card) return;
+            const old = slot.card;
+            slot.card = drawnCard;
+            slot.known = drawnCard;
+            discard.push(old);
+            lastSwapped = { player: 0, pos: selectedCard, val: drawnCard };
+            drawnCard = null;
+            selectedCard = null;
+            nextTurn();
+        });
+        document.getElementById('mirror-btn')?.addEventListener('click', () => {
+            if (selectedCard === null || pendingAbility) return;
+            const topDiscard = discard[discard.length - 1];
+            const ownObj = players[0].hand[selectedCard];
+            if (!ownObj || !topDiscard) return;
+            if (cardsMatchRank(ownObj.card, topDiscard)) {
+                const removedCard = ownObj.card;
+                players[0].hand[selectedCard] = null;
+                discard.push(removedCard);
+                selectedCard = null;
+                if (players[0].hand.every((i) => !i || !i.card) && pedroCaller === null) pedroCaller = 0;
+                render();
+                scheduleAiMirrorWindow();
+            } else {
+                ensureDeckForDraw();
+                const penCard = deck.pop();
+                if (penCard) applyPenaltyCard(players, 0, penCard);
+                selectedCard = null;
+                render();
+            }
+        });
+        document.getElementById('pedro')?.addEventListener('click', () => {
+            if (pedroCaller !== null && pedroCaller !== 0) return;
+            if (currentPlayer === 0 && !drawnCard && !turnActionTaken && !pendingAbility) {
+                pedroCaller = 0;
+                finalizeHand(0);
+            } else {
+                pedroPendingFor = 0;
+                render();
+            }
+        });
+        document.getElementById('new-game-btn')?.addEventListener('click', () => {
+            history = [];
+            eventLog = [];
             messageEl.innerHTML = '';
-            document.getElementById('scores').innerHTML = '<h2>Puntajes</h2><p><em>Todavía no se jugaron manos.</em></p>';
-            totalPlayers = Math.max(2, players.length || 2);
             startIntegratedPeek(true);
         });
+        document.getElementById('clear-log')?.addEventListener('click', () => { messageEl.innerHTML = ''; });
+        viewScoresBtn?.addEventListener('click', () => { showModal(document.getElementById('scores').innerHTML); });
+        nextAiBtn?.addEventListener('click', () => { nextAiBtn.style.display = 'none'; aiTurn(); });
+        debugCheckbox?.addEventListener('change', () => {
+            document.getElementById('difficulty-label').style.display = debugCheckbox.checked ? 'inline-flex' : 'none';
+            document.getElementById('copy-debug-btn').style.display = debugCheckbox.checked ? 'inline-block' : 'none';
+            render();
+        });
+        difficultySelect?.addEventListener('change', () => { difficulty = difficultySelect.value; });
 
-        // --- Coffee donations + animación (copiado de app.js Impostor) ---
+        async function openPedroHelpModal() {
+            showModal('<p>Cargando reglamento...</p>');
+            const h = await loadHelpRulesHtml();
+            showModal(h);
+        }
+        document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
+
+        // --- Coffee donations + animación (Impostor) ---
         const coffeeBtnEl = document.getElementById('btn-coffee');
         const coffeeModalEl = document.getElementById('coffee-modal');
         const closeCoffeeEl = document.getElementById('btn-close-coffee');
         const coffeeOptsEl = document.getElementById('coffee-options');
-
         (async function initCoffeePedro() {
             if (!coffeeBtnEl || !coffeeModalEl || !coffeeOptsEl) return;
             let activeItems = [];
@@ -262,28 +674,14 @@
             });
             coffeeBtnEl.addEventListener('click', () => coffeeModalEl.classList.remove('hidden'));
             closeCoffeeEl?.addEventListener('click', () => coffeeModalEl.classList.add('hidden'));
-            coffeeModalEl.addEventListener('click', (e) => {
-                if (e.target === coffeeModalEl) coffeeModalEl.classList.add('hidden');
-            });
+            coffeeModalEl.addEventListener('click', (e) => { if (e.target === coffeeModalEl) coffeeModalEl.classList.add('hidden'); });
 
             const coffeeSvg = coffeeBtnEl.querySelector('svg.coffee-icon');
             if (coffeeSvg) {
                 const origStroke = coffeeSvg.getAttribute('stroke') || 'currentColor';
-                const cupOutline =
-                    '<defs><clipPath id="cup-clip-pedro"><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></clipPath></defs>' +
-                    '<rect class="coffee-liquid" clip-path="url(#cup-clip-pedro)" x="3" y="21" width="14" height="0" fill="#b07d56"/>' +
-                    '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/>' +
-                    '<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>' +
-                    '<line class="coffee-steam coffee-steam-1" x1="6" y1="2" x2="6" y2="5" opacity="0"/>' +
-                    '<line class="coffee-steam coffee-steam-2" x1="10" y1="2" x2="10" y2="5" opacity="0"/>' +
-                    '<line class="coffee-steam coffee-steam-3" x1="14" y1="2" x2="14" y2="5" opacity="0"/>';
-                const heartMarkup =
-                    '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
-                const setCupEmpty = () => {
-                    coffeeSvg.setAttribute('fill', 'none');
-                    coffeeSvg.setAttribute('stroke', origStroke);
-                    coffeeSvg.innerHTML = cupOutline;
-                };
+                const cupOutline = '<defs><clipPath id="cup-clip-pedro"><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></clipPath></defs><rect class="coffee-liquid" clip-path="url(#cup-clip-pedro)" x="3" y="21" width="14" height="0" fill="#b07d56"/><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line class="coffee-steam coffee-steam-1" x1="6" y1="2" x2="6" y2="5" opacity="0"/><line class="coffee-steam coffee-steam-2" x1="10" y1="2" x2="10" y2="5" opacity="0"/><line class="coffee-steam coffee-steam-3" x1="14" y1="2" x2="14" y2="5" opacity="0"/>';
+                const heartMarkup = '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>';
+                const setCupEmpty = () => { coffeeSvg.setAttribute('fill', 'none'); coffeeSvg.setAttribute('stroke', origStroke); coffeeSvg.innerHTML = cupOutline; };
                 const runCycle = () => {
                     setCupEmpty();
                     setTimeout(() => {
@@ -293,9 +691,7 @@
                         const s3 = coffeeSvg.querySelector('.coffee-steam-3');
                         if (liq) { liq.setAttribute('y', '9.5'); liq.setAttribute('height', '11.5'); }
                         [s1, s2, s3].forEach((s) => { if (s) { s.setAttribute('y1', '5'); s.setAttribute('y2', '5'); s.setAttribute('opacity', '0'); } });
-                        setTimeout(() => {
-                            [s1, s2, s3].forEach((s) => { if (s) { s.setAttribute('y1', '2'); s.setAttribute('opacity', '1'); } });
-                        }, 200);
+                        setTimeout(() => { [s1, s2, s3].forEach((s) => { if (s) { s.setAttribute('y1', '2'); s.setAttribute('opacity', '1'); } }); }, 200);
                         setTimeout(() => {
                             coffeeSvg.classList.add('is-edge');
                             setTimeout(() => {
@@ -305,11 +701,7 @@
                                 coffeeSvg.classList.remove('is-edge');
                                 setTimeout(() => {
                                     coffeeSvg.classList.add('is-edge');
-                                    setTimeout(() => {
-                                        setCupEmpty();
-                                        coffeeSvg.classList.remove('is-edge');
-                                        setTimeout(runCycle, 1200);
-                                    }, 250);
+                                    setTimeout(() => { setCupEmpty(); coffeeSvg.classList.remove('is-edge'); setTimeout(runCycle, 1200); }, 250);
                                 }, 2500);
                             }, 250);
                         }, 4000);
@@ -319,36 +711,23 @@
             }
         })();
 
-        // --- Share app (copiado de app.js Impostor) ---
+        // --- Share app ---
         const shareBtnEl = document.getElementById('btn-share-app');
         shareBtnEl?.addEventListener('click', async () => {
             const lang = (document.getElementById('lang-select')?.value || 'es').slice(0, 2);
-            const text = lang === 'en'
-                ? "Let's play Pedro! It's free, ad-free, and plays right on your phone. Check it out:"
-                : '¡Juguemos a Pedro! Es gratis, sin anuncios y se juega desde el móvil. Entra aquí:';
+            const text = lang === 'en' ? "Let's play Pedro! Check it out:" : '¡Juguemos a Pedro! Entra aquí:';
             const url = window.location.origin + window.location.pathname;
             if (navigator.share) {
-                try {
-                    await navigator.share({ title: 'Pedro', text: `${text}
-${url}` });
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
+                try { await navigator.share({ title: 'Pedro', text: `${text}\n${url}` }); return; } catch (_) {}
             }
             try {
                 await navigator.clipboard.writeText(`${text} ${url}`);
-                const origTitle = shareBtnEl.title;
                 shareBtnEl.classList.add('copied');
-                shareBtnEl.title = lang === 'en' ? 'Link copied!' : '¡Enlace copiado!';
-                setTimeout(() => {
-                    shareBtnEl.classList.remove('copied');
-                    shareBtnEl.title = origTitle;
-                }, 1800);
+                setTimeout(() => shareBtnEl.classList.remove('copied'), 1800);
             } catch (_) {}
         });
 
-        // --- Bandera invertida (copiado de syncInvertedLangFlag Impostor) ---
+        // --- Bandera invertida ---
         const langBtnEl = document.getElementById('lang-toggle-btn');
         const langSelEl = document.getElementById('lang-select');
         const SVG_FLAG_ES = '<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="fes"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#fes)"><rect width="24" height="6" y="0" fill="#aa151b"/><rect width="24" height="12" y="6" fill="#f1bf00"/><rect width="24" height="6" y="18" fill="#aa151b"/></g></svg>';
@@ -356,80 +735,39 @@ ${url}` });
         function syncInvertedLangFlagPedro() {
             if (!langBtnEl || !langSelEl) return;
             const current = langSelEl.value || 'es';
-            if (current === 'es') {
-                langBtnEl.innerHTML = SVG_FLAG_EN;
-                langBtnEl.title = 'Switch to English';
-            } else {
-                langBtnEl.innerHTML = SVG_FLAG_ES;
-                langBtnEl.title = 'Cambiar a Español';
-            }
+            langBtnEl.innerHTML = current === 'es' ? SVG_FLAG_EN : SVG_FLAG_ES;
+            langBtnEl.title = current === 'es' ? 'Switch to English' : 'Cambiar a Español';
         }
         syncInvertedLangFlagPedro();
         langBtnEl?.addEventListener('click', () => {
             if (!langSelEl) return;
             langSelEl.value = langSelEl.value === 'es' ? 'en' : 'es';
             syncInvertedLangFlagPedro();
-            if (typeof applyPedroLang === 'function') applyPedroLang(langSelEl.value);
         });
 
-
-        async function openPedroHelpModal() {
-            showModal('<p>Cargando reglamento...</p>');
-            const h = await loadHelpRulesHtml();
-            showModal(h);
+        // --- Banner de cookies (copiado de Impostor) ---
+        const COOKIE_CONSENT_KEY = 'pedro_cookie_consent_v1';
+        const cookieBanner = document.getElementById('cookie-banner');
+        const btnCookieAccept = document.getElementById('btn-cookie-accept');
+        const btnCookieReject = document.getElementById('btn-cookie-reject');
+        const btnCookiePolicy = document.getElementById('btn-cookie-policy');
+        function setCookieConsent(choice) {
+            try { localStorage.setItem(COOKIE_CONSENT_KEY, choice); } catch (_) {}
+            cookieBanner?.classList.add('hidden');
         }
-        document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
-        openHelpBtn?.addEventListener('click', openPedroHelpModal);
-                if (typeof startIntegratedPeek !== 'function') {
-            var startIntegratedPeek = function(initial = false) {
-                pedroCaller = null;
-                pedroPendingFor = null;
-                lastSwapped = null;
-                drawnCard = null;
-                selectedCard = null;
-                turnActionTaken = false;
-                pendingAbility = null;
-                pendingSwapTarget = null;
-                temporaryPeek = null;
-                initialPeekPhase = true;
-                initialPeekCount = 0;
-                if (initial && typeof logEvent === 'function') logEvent('hand_start', 'Mano inicial iniciada (peek integrado)');
+        const savedConsent = (() => { try { return localStorage.getItem(COOKIE_CONSENT_KEY); } catch (_) { return null; } })();
+        if (!savedConsent) cookieBanner?.classList.remove('hidden');
+        btnCookieAccept?.addEventListener('click', () => setCookieConsent('accepted'));
+        btnCookieReject?.addEventListener('click', () => setCookieConsent('rejected'));
+        btnCookiePolicy?.addEventListener('click', () => {
+            showModal('<h3>Política de cookies</h3><p>Usamos almacenamiento local para guardar tu consentimiento y preferencias del juego.</p>');
+        });
+        window.resetPedroCookieConsent = () => {
+            try { localStorage.removeItem(COOKIE_CONSENT_KEY); } catch (_) {}
+            cookieBanner?.classList.remove('hidden');
+        };
 
-                const count = Math.max(2, Number(totalPlayers) || 2);
-                totalPlayers = count;
-                deck = createDeck(count);
-                discard = [deck.pop()];
-                players = [];
-                aiPeekMarks = [];
-
-                for (let i = 0; i < count; i += 1) {
-                    const hand = [];
-                    for (let j = 0; j < 4; j += 1) {
-                        const card = deck.pop();
-                        hand.push({ card, viewed: false, known: null });
-                    }
-                    const memory = Array.from({ length: count }, () => Array(4).fill(null));
-                    players.push({
-                        hand,
-                        name: i === 0 ? 'Vos' : `Oponente ${i}`,
-                        memory,
-                    });
-                    if (i > 0) {
-                        hand[0].known = hand[0].card;
-                        hand[1].known = hand[1].card;
-                        aiPeekMarks.push({ playerIdx: i, cardIdx: 0 }, { playerIdx: i, cardIdx: 1 });
-                    }
-                }
-
-                currentPlayer = count - 1;
-                const gameEl = document.getElementById('game');
-                if (gameEl) gameEl.style.display = 'block';
-                if (typeof renderScores === 'function') renderScores();
-                if (typeof render === 'function') render();
-            };
-        }
-        totalPlayers = Math.max(2, totalPlayers || 2);
         startIntegratedPeek(true);
-</script>
+    </script>
 </body>
 </html>
