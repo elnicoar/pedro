@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.0.35';
+export const APP_VERSION = '0.0.36';
 
 export const SUITS = ['♥', '♦', '♣', '♠'];
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -34,7 +34,7 @@ export function cardsMatchRank(cardA, cardB) {
 }
 
 export function createDeck(playerCount = 2) {
-  const deckCount = playerCount >= 5 ? 2 : 1;
+  const deckCount = 2;
   const cards = [];
   for (let d = 0; d < deckCount; d += 1) {
     for (const suit of SUITS) {

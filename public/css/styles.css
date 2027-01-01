@@ -724,3 +724,89 @@ header .brand h1 {
   background: #ffffff;
   color: #0f172a;
 }
+/* === v0.0.36: Modal Impostor exacto + Mazo y Pozo como cartas con volumen === */
+#modal-inner {
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  text-align: left !important;
+  max-width: 480px !important;
+  width: 92vw !important;
+  max-height: 85vh !important;
+  padding: 0 !important;
+}
+.table-piles {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-right: 0.75rem;
+  vertical-align: middle;
+}
+.pile-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.pile-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.pile-card {
+  width: 68px;
+  height: 96px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  position: relative;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  user-select: none;
+}
+.pile-card.deck-pile {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+.pile-card.discard-pile {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+}
+.pile-card.discard-pile.red {
+  color: #dc2626;
+}
+.pile-card.discard-pile.empty {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1.5px dashed #94a3b8;
+  font-size: 0.8rem;
+}
+.pile-count-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #334155;
+}
+.debug-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+}

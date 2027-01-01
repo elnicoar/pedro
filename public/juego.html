@@ -14,18 +14,10 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.35</span>
+                    <span id="app-version" class="app-version-badge">v0.0.36</span>
                 </div>
             </div>
             <div class="header-actions">
-                <label style="font-size:0.82rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
-                <label id="difficulty-label" style="display:none;align-items:center;gap:0.25rem;font-size:0.82rem;">
-                    <select id="difficulty" aria-label="Dificultad">
-                        <option value="facil">Fácil</option>
-                        <option value="normal" selected>Normal</option>
-                        <option value="dificil">Difícil</option>
-                    </select>
-                </label>
                 <button id="btn-coffee" type="button" class="coffee-header-btn" title="Invítame a un café">
                     <svg class="coffee-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
                     <span class="coffee-label" data-i18n="coffeeBtn">Café</span>
@@ -52,8 +44,17 @@
 
         <div id="game">
             <div id="actions">
-                <div id="deck">Mazo: <span id="deck-count"></span></div>
-                <div id="discard">Pozo: <span id="discard-top"></span></div>
+                <div class="table-piles">
+                    <div class="pile-slot" id="deck">
+                        <span class="pile-label">Mazo</span>
+                        <div class="pile-card deck-pile" id="deck-card"><span id="deck-count">0</span></div>
+                    </div>
+                    <div class="pile-slot" id="discard">
+                        <span class="pile-label">Pozo</span>
+                        <div class="pile-card discard-pile empty" id="discard-card"><span id="discard-top">Vacío</span></div>
+                        <span class="pile-count-badge" id="discard-count">0</span>
+                    </div>
+                </div>
                 <button id="draw-deck" type="button">Robar del Mazo</button>
                 <button id="draw-discard" type="button">Robar del Pozo</button>
                 <button id="discard-btn" type="button">Descartar</button>
@@ -63,6 +64,7 @@
                 <button id="view-scores" type="button">Ver Puntajes</button>
                 <button id="clear-log" type="button">Limpiar log</button>
                 <button id="new-game-btn" type="button">Nueva partida</button>
+                <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
                 <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
                 <button id="next-ai" type="button">Siguiente Movimiento AI</button>
                 <div id="message"></div>
@@ -539,11 +541,41 @@
                 playersDiv.appendChild(div);
             });
 
+            const deckCardEl = document.getElementById('deck-card');
             document.getElementById('deck-count').textContent = deck.length;
-            const top = discard[discard.length - 1] || 'Vacío';
+            if (deckCardEl) {
+                const deckLayers = Math.min(8, Math.ceil(deck.length / 13));
+                const ds = [];
+                for (let l = 1; l <= deckLayers; l += 1) {
+                    ds.push(`${l * 2}px ${l * 2}px 0 #${l % 2 ? 'cbd5e1' : '94a3b8'}`);
+                }
+                deckCardEl.style.boxShadow = ds.length ? ds.join(', ') : 'none';
+                deckCardEl.style.opacity = deck.length > 0 ? '1' : '0.35';
+            }
+
+            const top = discard[discard.length - 1] || '';
             const topSpan = document.getElementById('discard-top');
-            topSpan.textContent = top;
-            topSpan.className = isRedCard(top) ? 'red' : '';
+            const discardCardEl = document.getElementById('discard-card');
+            const discardCountEl = document.getElementById('discard-count');
+            if (discardCountEl) discardCountEl.textContent = `${discard.length} carta${discard.length === 1 ? '' : 's'}`;
+            if (top) {
+                topSpan.textContent = top;
+                if (discardCardEl) {
+                    discardCardEl.className = 'pile-card discard-pile' + (isRedCard(top) ? ' red' : '');
+                    const discLayers = Math.min(8, Math.ceil(discard.length / 13));
+                    const dds = [];
+                    for (let l = 1; l <= discLayers; l += 1) {
+                        dds.push(`${l * 2}px ${l * 2}px 0 #${l % 2 ? 'e2e8f0' : 'cbd5e1'}`);
+                    }
+                    discardCardEl.style.boxShadow = dds.length ? dds.join(', ') : 'none';
+                }
+            } else {
+                topSpan.textContent = 'Vacío';
+                if (discardCardEl) {
+                    discardCardEl.className = 'pile-card discard-pile empty';
+                    discardCardEl.style.boxShadow = 'none';
+                }
+            }
             if (drawnCard && currentPlayer === 0) {
                 messageEl.innerHTML += ` | Robada: <span class="${isRedCard(drawnCard) ? 'red' : ''}">${drawnCard}</span>`;
             }
@@ -684,7 +716,7 @@
         viewScoresBtn?.addEventListener('click', () => { showModal(document.getElementById('scores').innerHTML); });
         nextAiBtn?.addEventListener('click', () => { nextAiBtn.style.display = 'none'; aiTurn(); });
         debugCheckbox?.addEventListener('change', () => {
-            document.getElementById('difficulty-label').style.display = debugCheckbox.checked ? 'inline-flex' : 'none';
+            const dl = document.getElementById('difficulty-label'); if (dl) dl.style.display = debugCheckbox.checked ? 'inline-flex' : 'none';
             document.getElementById('copy-debug-btn').style.display = debugCheckbox.checked ? 'inline-block' : 'none';
             render();
         });
