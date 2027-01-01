@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.78</span>
+                    <span id="app-version" class="app-version-badge">v0.0.79</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.78');
+        console.log('[Pedro] v0.0.79');
 
         let deck = [];
         let discard = [];
@@ -318,6 +318,8 @@
                 if (typeof roundFinished !== 'undefined') roundFinished = false;
                 if (typeof turnActionTaken !== 'undefined') turnActionTaken = false;
                 if (typeof handStarted !== 'undefined') handStarted = false;
+                if (typeof currentPlayer !== 'undefined') currentPlayer = 0;
+                if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 
                 const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
                 const prevSnapshot = targetArr.slice();
@@ -393,6 +395,7 @@
                 if (typeof renderScores === 'function') renderScores();
                 if (typeof render === 'function') render();
                 activePlayers.forEach((p, idx) => { if (idx >= 1) pickRandomAiPeeks(p); });
+                if (typeof currentPlayer !== 'undefined') currentPlayer = 0;
                 console.log('[Pedro] opponentCount:', clamped, 'players:', activePlayers.map((p) => p.name), 'ext:', Boolean(globalThis.__pedroPlayers));
             } finally {
                 __changingOpponentCount = false;
@@ -1233,6 +1236,9 @@
                 const btn = ev.target.closest('.opponent-stepper button');
                 if (!btn || btn.disabled) return;
                 const currentOpp = Math.max(1, Math.min(5, (Array.isArray(players) ? players.length - 1 : 1)));
+                const now = Date.now();
+                if (globalThis.__pedroLastStepperMs && now - globalThis.__pedroLastStepperMs < 250) return;
+                globalThis.__pedroLastStepperMs = now;
                 const label = btn.textContent.trim();
                 if (label === '+') changeOpponentCount(currentOpp + 1);
                 else if (label === '−' || label === '-') changeOpponentCount(currentOpp - 1);
@@ -1297,7 +1303,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.78', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.79', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
