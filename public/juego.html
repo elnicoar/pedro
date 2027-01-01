@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.16</span>
+        <span id="app-version">v0.0.17</span>
     </div>
 
     <div id="setup">
@@ -93,9 +93,9 @@
         let difficulty = 'normal';
         let totalPlayers = 0;
         let history = [];
-            eventLog = [];
         let eventLog = [];
         let turnActionTaken = false;
+            eventLog = [];
         let lastSwapped = null;
         let pedroCaller = null;
         let pedroPendingFor = null;
@@ -674,9 +674,9 @@
 
             const pedroBtn = document.getElementById('pedro');
             if (pedroBtn) {
-                const canCloseOwnPedro = pedroCaller === 0 && currentPlayer === 0 && !drawnCard && !pendingAbility;
-                pedroBtn.disabled = (pedroCaller !== null && !canCloseOwnPedro) || pedroPendingFor === 0;
-                pedroBtn.textContent = canCloseOwnPedro ? 'Cerrar Pedro' : 'Cantar Pedro';
+                const canCloseNow = currentPlayer === 0 && !drawnCard && !turnActionTaken && !pendingAbility;
+                pedroBtn.disabled = pedroPendingFor === 0 || (pedroCaller !== null && pedroCaller !== 0);
+                pedroBtn.textContent = canCloseNow ? 'Cantar Pedro (cerrar mano)' : 'Cantar Pedro';
             }
             document.getElementById('deck-count').textContent = deck.length;
             const top = discard[discard.length - 1] || 'Vacío';
@@ -844,20 +844,22 @@
         });
 
         document.getElementById('pedro').addEventListener('click', () => {
-            if (pedroCaller === 0 && currentPlayer === 0 && !drawnCard && !pendingAbility) {
+            if (pedroCaller !== null && pedroCaller !== 0) return;
+
+            // Regla: al inicio de tu turno (antes de robar), cantar Pedro finaliza la mano inmediatamente.
+            if (currentPlayer === 0 && !drawnCard && !turnActionTaken && !pendingAbility) {
+                pedroCaller = 0;
+                pedroPendingFor = null;
+                logEvent('pedro_close', 'Vos cantaste Pedro al inicio de tu turno (cierre inmediato)');
                 finalizeHand(0);
                 return;
             }
-            if (pedroCaller !== null) return;
-            if (currentPlayer !== 0) {
-                pedroPendingFor = 0;
-                messageEl.innerHTML += '<div class="debug">Cantaste Pedro fuera de turno: cuenta al inicio de tu próximo turno.</div>';
-                return;
-            }
-            pedroCaller = 0;
-            logEvent('pedro_call', `Vos cantaste Pedro (turnActionTaken=${turnActionTaken})`);
+
+            // Fuera de turno o después de haber robado: queda cantado para el inicio de tu próximo turno.
+            pedroPendingFor = 0;
+            logEvent('pedro_pending', `Vos cantaste Pedro fuera de inicio de turno (turnActionTaken=${turnActionTaken})`);
+            messageEl.innerHTML += '<div class="debug">Cantaste Pedro fuera de turno (o tras robar): se cierra al inicio de tu próximo turno.</div>';
             render();
-            messageEl.innerHTML += '<div class="debug">¡Cantaste Pedro! Se cierra cuando vuelva a tocarte.</div>';
         });
 
         debugCheckbox.addEventListener('change', () => {
