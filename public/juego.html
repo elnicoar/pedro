@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.84</span>
+                    <span id="app-version" class="app-version-badge">v0.0.85</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.84');
+        console.log('[Pedro] v0.0.85');
 
         let deck = [];
         let discard = [];
@@ -344,15 +344,19 @@
                 pendingAbility = null;
                 globalThis.__pedroBlockAiUntilUser = true;
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-                setTimeout(() => {
-                    const needRender = (typeof currentPlayer !== 'undefined' && currentPlayer !== 0);
-                    currentPlayer = 0;
-                    turnActionTaken = false;
-                    drawnCard = null;
-                    pendingAbility = null;
-                    if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-                    if (needRender && typeof render === 'function') render();
-                }, 30);
+                globalThis.__pedroHoldAiUntil = Date.now() + 650;
+                for (const delay of [30, 200, 500]) {
+                    setTimeout(() => {
+                        if (Date.now() > (globalThis.__pedroHoldAiUntil || 0)) return;
+                        const needRender = (typeof currentPlayer !== 'undefined' && currentPlayer !== 0);
+                        currentPlayer = 0;
+                        turnActionTaken = false;
+                        drawnCard = null;
+                        pendingAbility = null;
+                        if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+                        if (needRender && typeof render === 'function') render();
+                    }, delay);
+                }
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 
                 const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
@@ -552,7 +556,7 @@
         }
 
         function nextTurn() {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             currentPlayer = (currentPlayer + 1) % players.length;
             turnActionTaken = false;
             selectedCard = null;
@@ -586,6 +590,7 @@
             if (typeof roundFinished !== 'undefined' && roundFinished) return;
             if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
             if (globalThis.__pedroBlockAiUntilUser) return;
+            if (Date.now() < (globalThis.__pedroHoldAiUntil || 0)) return;
             const aiIdx = currentPlayer;
             const p = players[aiIdx];
             if (!p) return;
@@ -893,7 +898,7 @@
         }
 
         document.getElementById('draw-deck')?.addEventListener('click', async () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase) return;
             ensureDeckForDraw();
             if (!deck.length) return;
@@ -907,7 +912,7 @@
             render();
         });
         document.getElementById('draw-discard')?.addEventListener('click', async () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase || !discard.length) return;
             const card = discard.pop();
             const fromEl = document.getElementById('discard-card');
@@ -919,7 +924,7 @@
             render();
         });
         document.getElementById('discard-btn')?.addEventListener('click', async () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (!drawnCard || currentPlayer !== 0 || pendingAbility) return;
             const card = drawnCard;
             const fromDeck = drawnFromDeck;
@@ -954,7 +959,7 @@
             nextTurn();
         });
         document.getElementById('swap')?.addEventListener('click', () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (!drawnCard || selectedCard === null || currentPlayer !== 0) return;
             const slot = players[0].hand[selectedCard];
             if (!slot || !slot.card) return;
@@ -968,7 +973,7 @@
             nextTurn();
         });
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             const srcEl = document.querySelector('#player-human .grid .card.selected')
                 || document.querySelector('#player-human .grid .card');
             const dstEl = document.getElementById('discard-card');
@@ -996,7 +1001,7 @@
             }
         });
         document.getElementById('pedro')?.addEventListener('click', () => {
-            globalThis.__pedroBlockAiUntilUser = false;
+            globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (pedroCaller !== null && pedroCaller !== 0) return;
             if (currentPlayer === 0 && !drawnCard && !turnActionTaken && !pendingAbility) {
                 pedroCaller = 0;
@@ -1351,7 +1356,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.84', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.85', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
