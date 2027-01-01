@@ -211,24 +211,67 @@
 
         function initPeek() {
             deck = createDeck(2);
+            peekFlipped.clear();
+            peekUsed.clear();
             humanHand = Array.from({ length: 4 }, (_, i) => ({
                 card: deck.pop(),
-                viewed: i < 2,
-                known: i < 2 ? null : null,
+                viewed: false,
+                known: null,
             }));
-            humanHand[0].known = humanHand[0].card;
-            humanHand[1].known = humanHand[1].card;
             renderPeek();
         }
 
         function renderPeek() {
             const grid = document.getElementById('peek-grid');
+            const status = document.getElementById('peek-status');
             grid.innerHTML = '';
-            for (let i = 0; i < 2; i += 1) {
+
+            humanHand.forEach((item, idx) => {
+                const row = Math.floor(idx / 2);
+                const col = idx % 2;
+                const posLabel = POSITIONS[row]?.[col] ?? `P${idx + 1}`;
+                const isFlipped = peekFlipped.has(idx);
+
                 const cardDiv = document.createElement('div');
-                cardDiv.className = 'card' + (isRedCard(humanHand[i].card) ? ' red' : '');
-                cardDiv.textContent = humanHand[i].card;
+                cardDiv.className = 'card card-flip' + (isFlipped ? ' flipped' : '');
+
+                const inner = document.createElement('div');
+                inner.className = 'card-flip-inner';
+
+                const back = document.createElement('div');
+                back.className = 'card-face back';
+                back.innerHTML = `<div class="pos-label">${posLabel}</div>`;
+
+                const front = document.createElement('div');
+                front.className = 'card-face front' + (isRedCard(item.card) ? ' red' : '');
+                front.textContent = item.card;
+
+                inner.appendChild(back);
+                inner.appendChild(front);
+                cardDiv.appendChild(inner);
+
+                cardDiv.addEventListener('click', () => {
+                    if (peekFlipped.has(idx)) {
+                        peekFlipped.delete(idx);
+                        renderPeek();
+                        return;
+                    }
+                    if (!peekUsed.has(idx) && peekUsed.size >= 2) {
+                        if (status) status.textContent = 'Ya usaste tus 2 miradas iniciales. No podés espiar otra carta.';
+                        return;
+                    }
+                    peekUsed.add(idx);
+                    peekFlipped.add(idx);
+                    item.viewed = true;
+                    item.known = item.card;
+                    renderPeek();
+                });
+
                 grid.appendChild(cardDiv);
+            });
+
+            if (status) {
+                status.textContent = `Miradas usadas: ${peekUsed.size} / 2 (podés tapar o volver a ver esas 2)`;
             }
         }
 
