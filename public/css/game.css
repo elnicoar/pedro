@@ -57,9 +57,8 @@ button, select, input {
 }
 
 #debug-bar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
   background: #222;
   color: #fff;
   padding: 8px 12px;
@@ -67,15 +66,19 @@ button, select, input {
   width: 100%;
   text-align: left;
   box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
 #setup {
-  margin: 72px 20px 20px;
+  margin: 24px 20px 20px;
 }
 
 #game {
   display: none;
-  margin-top: 72px;
+  margin-top: 20px;
   padding-bottom: 40px;
 }
 
@@ -167,7 +170,7 @@ th, td {
 }
 
 #app-version {
-  float: right;
+  margin-left: auto;
   font-family: monospace;
   font-size: 13px;
   color: #cbd5e1;
