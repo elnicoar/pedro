@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.34</span>
+                    <span id="app-version" class="app-version-badge">v0.0.35</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -72,10 +72,23 @@
             <div id="state-inspector" style="display:none;margin-top:16px;padding:10px 12px;background:#0f172a;color:#e2e8f0;border-radius:8px;font-family:monospace;font-size:12px;white-space:pre-wrap;"></div>
         </div>
 
-        <div id="modal" aria-hidden="true">
-            <div id="modal-inner">
+        <div id="modal" aria-hidden="true" style="display:none;">
+            <div id="modal-inner" role="dialog" aria-modal="true" aria-labelledby="pedro-modal-title">
+                <div class="pedro-modal-header">
+                    <div class="pedro-modal-title-wrap">
+                        <h3 id="pedro-modal-title">Ayuda</h3>
+                        <span id="modal-version-badge" class="app-version-badge">v0.0.35</span>
+                    </div>
+                    <button type="button" id="btn-close-modal-x" class="help-close-btn" aria-label="Cerrar">×</button>
+                </div>
+                <div id="pedro-modal-anchors" class="help-index" style="display:none;">
+                    <button type="button" data-anchor="sec-ayuda">Ayuda</button>
+                    <button type="button" data-anchor="sec-privacidad">Privacidad y cookies</button>
+                </div>
                 <div id="modal-content"></div>
-                <button id="close-modal" type="button">Cerrar</button>
+                <div id="modal-footer">
+                    <button id="close-modal" type="button">Cerrar</button>
+                </div>
             </div>
         </div>
     </div>
@@ -125,6 +138,7 @@
         let selectedCard = null;
         let drawnCard = null;
         let difficulty = 'normal';
+        let aiDifficulties = [];
         let totalPlayers = 2;
         let history = [];
         let eventLog = [];
@@ -163,9 +177,17 @@
             mirrorTimers = [];
         }
 
-        function showModal(html, { isHandEnd = false } = {}) {
+        function showModal(html, { isHandEnd = false, title = 'Información', showAnchors = false } = {}) {
+            const titleEl = document.getElementById('pedro-modal-title');
+            const verEl = document.getElementById('modal-version-badge');
+            const anchorsEl = document.getElementById('pedro-modal-anchors');
+            if (titleEl) titleEl.textContent = title;
+            if (verEl) verEl.textContent = `v${APP_VERSION}`;
+            if (anchorsEl) anchorsEl.style.display = showAnchors ? 'flex' : 'none';
             modalContent.innerHTML = html;
-            modal.style.display = 'block';
+            modalContent.scrollTop = 0;
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
             modal.setAttribute('aria-hidden', 'false');
             closeModal.textContent = isHandEnd ? 'Siguiente mano' : 'Cerrar';
             pendingNextHand = isHandEnd;
@@ -180,6 +202,15 @@
             }
         }
         closeModal.addEventListener('click', hideModal);
+        document.getElementById('btn-close-modal-x')?.addEventListener('click', hideModal);
+        modal?.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal?.getAttribute('aria-hidden') === 'false') hideModal(); });
+        document.getElementById('pedro-modal-anchors')?.addEventListener('click', (e) => {
+            const targetId = e.target?.getAttribute?.('data-anchor');
+            if (!targetId) return;
+            const el = modalContent.querySelector(`#${targetId}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
 
         function ensureDeckForDraw() {
             if (deck.length === 0 && discard.length > 1) {
@@ -228,7 +259,9 @@
                     hand.push({ card: deck.pop(), viewed: false, known: null });
                 }
                 const memory = Array.from({ length: count }, () => Array(4).fill(null));
-                players.push({ hand, name: i === 0 ? 'Vos' : `Oponente ${i}`, memory });
+                const aiDiff = i === 0 ? null : (aiDifficulties[i - 1] || difficulty || 'normal');
+                if (i > 0) aiDifficulties[i - 1] = aiDiff;
+                players.push({ hand, name: i === 0 ? 'Vos' : `Oponente ${i}`, difficulty: aiDiff, memory });
                 if (i > 0) {
                     hand[0].known = hand[0].card;
                     hand[1].known = hand[1].card;
@@ -276,7 +309,8 @@
             scoresDiv.appendChild(table);
         }
 
-        function getAiMirrorDelayMs() {
+        function getAiMirrorDelayMs(aiIdx = 1) {
+            const difficulty = players[aiIdx]?.difficulty || aiDifficulties[aiIdx - 1] || 'normal';
             if (difficulty === 'dificil') return 1100 + Math.random() * 900;
             if (difficulty === 'facil') return 3800 + Math.random() * 2000;
             return 2200 + Math.random() * 1400;
@@ -319,7 +353,7 @@
                         if (penCard) applyPenaltyCard(players, aiIdx, penCard);
                         render();
                     }
-                }, getAiMirrorDelayMs());
+                }, getAiMirrorDelayMs(aiIdx));
                 mirrorTimers.push(timerId);
             }
         }
@@ -356,6 +390,7 @@
 
         function aiTurn() {
             const p = players[currentPlayer];
+            const aiDiff = p?.difficulty || aiDifficulties[currentPlayer - 1] || difficulty;
             ensureDeckForDraw();
             drawnCard = deck.pop();
             if (!drawnCard) return nextTurn();
@@ -431,25 +466,44 @@
                 h2.innerHTML = `${p.name}${tag}`;
                 headerRow.appendChild(h2);
 
-                if (idx === 1) {
-                    const oppCount = Math.max(1, players.length - 1);
-                    const stepper = document.createElement('div');
-                    stepper.className = 'opponent-stepper';
-                    const minusBtn = document.createElement('button');
-                    minusBtn.type = 'button';
-                    minusBtn.textContent = '−';
-                    minusBtn.disabled = oppCount <= 1;
-                    minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
-                    const countLbl = document.createElement('span');
-                    countLbl.className = 'opponent-count-label';
-                    countLbl.textContent = `${oppCount}/5`;
-                    const plusBtn = document.createElement('button');
-                    plusBtn.type = 'button';
-                    plusBtn.textContent = '+';
-                    plusBtn.disabled = oppCount >= 5;
-                    plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
-                    stepper.append(minusBtn, countLbl, plusBtn);
-                    headerRow.appendChild(stepper);
+                if (idx > 0) {
+                    const oppControls = document.createElement('div');
+                    oppControls.className = 'opponent-stepper';
+
+                    const diffSel = document.createElement('select');
+                    diffSel.className = 'opponent-diff-select';
+                    diffSel.setAttribute('aria-label', `Dificultad de ${p.name}`);
+                    [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']].forEach(([val, lbl]) => {
+                        const opt = document.createElement('option');
+                        opt.value = val;
+                        opt.textContent = lbl;
+                        if ((p.difficulty || aiDifficulties[idx - 1] || difficulty) === val) opt.selected = true;
+                        diffSel.appendChild(opt);
+                    });
+                    diffSel.addEventListener('change', () => {
+                        p.difficulty = diffSel.value;
+                        aiDifficulties[idx - 1] = diffSel.value;
+                    });
+                    oppControls.appendChild(diffSel);
+
+                    if (idx === 1) {
+                        const oppCount = Math.max(1, players.length - 1);
+                        const minusBtn = document.createElement('button');
+                        minusBtn.type = 'button';
+                        minusBtn.textContent = '−';
+                        minusBtn.disabled = oppCount <= 1;
+                        minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
+                        const countLbl = document.createElement('span');
+                        countLbl.className = 'opponent-count-label';
+                        countLbl.textContent = `${oppCount}/5`;
+                        const plusBtn = document.createElement('button');
+                        plusBtn.type = 'button';
+                        plusBtn.textContent = '+';
+                        plusBtn.disabled = oppCount >= 5;
+                        plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
+                        oppControls.append(minusBtn, countLbl, plusBtn);
+                    }
+                    headerRow.appendChild(oppControls);
                 }
                 div.appendChild(headerRow);
 
@@ -637,9 +691,17 @@
         difficultySelect?.addEventListener('change', () => { difficulty = difficultySelect.value; });
 
         async function openPedroHelpModal() {
-            showModal('<p>Cargando reglamento...</p>');
+            showModal('<p>Cargando reglamento...</p>', { title: 'Ayuda', showAnchors: true });
             const h = await loadHelpRulesHtml();
-            showModal(h);
+            const combined = `
+                <section id="sec-ayuda" class="help-section">${h}</section>
+                <section id="sec-privacidad" class="help-section">
+                    <h4>Privacidad y cookies</h4>
+                    <p>Usamos almacenamiento local para guardar tu preferencia de consentimiento y configuración de la partida.</p>
+                    <button type="button" class="btn-cookie-reset" onclick="window.resetPedroCookieConsent?.()">Revisar / cambiar cookies</button>
+                </section>
+            `;
+            showModal(combined, { title: 'Ayuda', showAnchors: true });
         }
         document.getElementById('btn-help')?.addEventListener('click', openPedroHelpModal);
 
