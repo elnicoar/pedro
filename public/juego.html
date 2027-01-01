@@ -213,7 +213,7 @@
             deck = createDeck(2);
             peekFlipped.clear();
             peekUsed.clear();
-            humanHand = Array.from({ length: 4 }, (_, i) => ({
+            humanHand = Array.from({ length: 4 }, () => ({
                 card: deck.pop(),
                 viewed: false,
                 known: null,
@@ -224,6 +224,7 @@
         function renderPeek() {
             const grid = document.getElementById('peek-grid');
             const status = document.getElementById('peek-status');
+            if (!grid) return;
             grid.innerHTML = '';
 
             humanHand.forEach((item, idx) => {
