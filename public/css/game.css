@@ -173,3 +173,52 @@ th, td {
   color: #cbd5e1;
   padding: 6px 4px;
 }
+
+#peek-status {
+  margin: 8px auto 12px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.card-flip {
+  perspective: 800px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-flip.flipped .card-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #fff;
+  border: 1px solid #222;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.card-face.back {
+  background: #1d4ed8;
+  color: #e2e8f0;
+}
+
+.card-face.front {
+  transform: rotateY(180deg);
+}
