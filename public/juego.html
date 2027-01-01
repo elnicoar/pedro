@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.75</span>
+                    <span id="app-version" class="app-version-badge">v0.0.76</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.75');
+        console.log('[Pedro] v0.0.76');
 
         let deck = [];
         let discard = [];
@@ -490,44 +490,26 @@
         }
 
         function scheduleAiMirrorWindow() {
-            clearMirrorTimers();
-            const token = ++mirrorWindowToken;
-            const topDiscard = discard[discard.length - 1];
-            if (!topDiscard || players.length === 0) return;
-
-            for (let aiIdx = 1; aiIdx < players.length; aiIdx += 1) {
-                const p = players[aiIdx];
-                const matchIdx = p.hand.findIndex((c, cIdx) => {
-                    if (!c || !c.card) return false;
-                    const known = c.known || p.memory[aiIdx]?.[cIdx];
-                    return known && cardsMatchRank(known, topDiscard);
+            if (!Array.isArray(players) || !players.length) return;
+            const topDiscard = Array.isArray(discard) ? discard[discard.length - 1] : null;
+            if (!topDiscard) return;
+            const rank = typeof getRank === 'function' ? getRank(topDiscard) : String(topDiscard)[0];
+            for (let i = 1; i < players.length; i++) {
+                const ai = players[i];
+                if (!ai || !Array.isArray(ai.hand)) continue;
+                const mem = Array.isArray(ai.memory) && Array.isArray(ai.memory[i]) ? ai.memory[i] : null;
+                const matchIdx = ai.hand.findIndex((slot, sIdx) => {
+                    if (!slot || !slot.card) return false;
+                    const knownCard = slot.known || (mem && mem[sIdx]) || null;
+                    if (!knownCard) return false;
+                    const knownRank = typeof getRank === 'function' ? getRank(knownCard) : String(knownCard)[0];
+                    return knownRank === rank;
                 });
-                if (matchIdx === -1) continue;
-
-                const timerId = setTimeout(() => {
-                    if (token !== mirrorWindowToken || pendingAbility) return;
-                    const currentTop = discard[discard.length - 1];
-                    const candidate = p.hand[matchIdx];
-                    if (!candidate || !currentTop) return;
-                    if (cardsMatchRank(candidate.card, currentTop)) {
-                        const removedCard = candidate.card;
-                        p.hand[matchIdx] = null;
-                        discard.push(removedCard);
-                        clearMirrorTimers();
-                        if (p.hand.every((item) => !item || !item.card) && pedroCaller === null) {
-                            pedroCaller = aiIdx;
-                            messageEl.innerHTML = `<div class="debug">¡Espejito de ${p.name}! Cantó Pedro.</div>`;
-                        }
-                        render();
-                        scheduleAiMirrorWindow();
-                    } else {
-                        ensureDeckForDraw();
-                        const penCard = deck.pop();
-                        if (penCard) applyPenaltyCard(players, aiIdx, penCard);
-                        render();
-                    }
-                }, getAiMirrorDelayMs(aiIdx));
-                mirrorTimers.push(timerId);
+                if (matchIdx !== -1 && typeof aiMirrorAttempt === 'function') {
+                    setTimeout(() => {
+                        try { aiMirrorAttempt(i, matchIdx); } catch (_) {}
+                    }, 700 + i * 250);
+                }
             }
         }
 
@@ -1286,6 +1268,41 @@
             };
             render = wrappedRender;
         }
+
+        async function copyTextSafe(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (_) {}
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return Boolean(ok);
+            } catch (_) {
+                return false;
+            }
+        }
+        document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
+            const payload = typeof window.__pedroDebug === 'function'
+                ? JSON.stringify(window.__pedroDebug(), null, 2)
+                : JSON.stringify({ version: '0.0.76', msg: messageEl?.innerText || '' }, null, 2);
+            const ok = await copyTextSafe(payload);
+            const btn = document.getElementById('copy-debug-btn');
+            if (btn) {
+                const prev = btn.textContent;
+                btn.textContent = ok ? 'Copiado' : 'Error al copiar';
+                setTimeout(() => { btn.textContent = prev; }, 1500);
+            }
+        });
     </script>
 </body>
 </html>
