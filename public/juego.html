@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.68</span>
+                    <span id="app-version" class="app-version-badge">v0.0.69</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.68');
+        console.log('[Pedro] v0.0.69');
 
         let deck = [];
         let discard = [];
@@ -525,7 +525,7 @@
 
             const deckEl = document.getElementById('deck-card');
             const discardEl = document.getElementById('discard-card');
-            const oppCards = document.querySelectorAll(``.player-opponent[data-opponent-index="${aiIdx}"]` .grid .card`);
+            const oppCards = document.querySelectorAll(`.player-opponent[data-opponent-index="${aiIdx}"].grid .card`);
 
             const drawnVal = getCardValue(card);
             let swapIdx = -1;
@@ -798,7 +798,7 @@
                 const tIdx = pendingSwapTarget.playerIdx;
                 const tCardIdx = pendingSwapTarget.cardIdx;
                 const ownEl = document.querySelector(`#player-human .grid .card:nth-child(${cardIdx + 1})`);
-                const oppEl = document.querySelector(``.player-opponent[data-opponent-index="${tIdx}"]` .grid .card:nth-child(${tCardIdx + 1})`);
+                const oppEl = document.querySelector(`.player-opponent[data-opponent-index="${tIdx}"].grid .card:nth-child(${tCardIdx + 1})`);
                 pendingAbility = null;
                 pendingSwapTarget = null;
                 Promise.all([
