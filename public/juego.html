@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.79</span>
+                    <span id="app-version" class="app-version-badge">v0.0.82</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.79');
+        console.log('[Pedro] v0.0.82');
 
         let deck = [];
         let discard = [];
@@ -728,7 +728,7 @@
                     const isPeeked = (temporaryPeek && temporaryPeek.playerIdx === idx && temporaryPeek.cardIdx === cIdx) || (initialPeekPhase && idx === 0 && c.viewed);
                     const isAiGray = initialPeekPhase && idx > 0 && aiPeekMarks.some((m) => m.playerIdx === idx && m.cardIdx === cIdx);
                     const showFace = debug || isPeeked;
-                    cardDiv.className = 'card' + (showFace ? (isRedCard(c.card) ? ' red' : '') : ' hidden') + (isSelected ? ' selected' : '') + (isPeeked ? ' peeked' : '') + (isAiGray ? ' ai-peeked-gray' : '');
+                    cardDiv.className = 'card' + (showFace ? (isRedCard(c.card) ? ' red' : '') : ' hidden') + (isSelected ? ' selected' : '') + (isPeeked ? ' peeked' : '') + (isAiGray && (typeof handStarted === 'undefined' || !handStarted) && (typeof initialPeekPhase === 'undefined' || initialPeekPhase) ? ' ai-peeked-gray' : '');
                     cardDiv.textContent = showFace ? c.card : '';
                     if (!showFace && idx === 0) {
                         const label = document.createElement('div');
@@ -1267,11 +1267,16 @@
                         picks = idxs.slice(0, 2);
                         globalThis.__pedroAiPeeks[oppIdx] = picks;
                     }
-                    cards.forEach((cardEl, k) => cardEl.classList.toggle('ai-peeked-gray', picks.includes(k)));
+                    const allowGray = (typeof handStarted === 'undefined' || !handStarted) && (typeof initialPeekPhase === 'undefined' || initialPeekPhase);
+                    cards.forEach((cardEl, k) => cardEl.classList.toggle('ai-peeked-gray', allowGray && picks.includes(k)));
                     summary[oppIdx] = picks;
                 });
                 if (Object.keys(summary).length) {
                     console.log('[Pedro] aiPeeks:', summary);
+        if (typeof handStarted !== 'undefined' && handStarted) {
+            document.querySelectorAll('.card.ai-peeked-gray').forEach((el) => el.classList.remove('ai-peeked-gray'));
+        }
+
                 }
                 return res;
             };
@@ -1303,7 +1308,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.79', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.82', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
