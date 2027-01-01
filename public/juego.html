@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.37</span>
+                    <span id="app-version" class="app-version-badge">v0.0.38</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -66,6 +66,7 @@
                     <button id="view-scores" type="button">Ver Puntajes</button>
                     <button id="clear-log" type="button">Limpiar log</button>
                     <button id="new-game-btn" type="button">Nueva partida</button>
+                    <button id="new-round-btn" type="button" style="display:none;">Nueva ronda</button>
                     <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
                     <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
                     <button id="next-ai" type="button">Siguiente Movimiento AI</button>
@@ -161,6 +162,8 @@
         let mirrorTimers = [];
         let initialPeekPhase = false;
         let initialPeekCount = 0;
+        let handStarted = false;
+        let roundFinished = false;
         let aiPeekMarks = [];
 
         const debugCheckbox = document.getElementById('debug-mode');
@@ -233,6 +236,9 @@
             mirrorWindowToken += 1;
             history = [];
             eventLog = [];
+            handStarted = false;
+            roundFinished = false;
+            renderScores();
             startIntegratedPeek(true);
         }
 
@@ -250,6 +256,8 @@
             temporaryPeek = null;
             initialPeekPhase = true;
             initialPeekCount = 0;
+            handStarted = false;
+            roundFinished = false;
             if (initial) logEvent('hand_start', 'Mano inicial iniciada (peek integrado)');
 
             const count = Math.max(2, Math.min(6, Number(totalPlayers) || 2));
@@ -283,7 +291,9 @@
             const entry = scoreHandEnd(players, cantorIdx);
             history.push(entry);
             if (history.length > 5) history.shift();
+            roundFinished = true;
             renderScores();
+            render();
             showModal(document.getElementById('scores').innerHTML, { isHandEnd: true });
         }
 
@@ -453,6 +463,8 @@
                 btn.textContent = initialPeekCount >= 2 ? 'Comenzar mano' : 'Saltar / Comenzar mano';
                 btn.addEventListener('click', () => {
                     initialPeekPhase = false;
+                    handStarted = true;
+                    roundFinished = false;
                     temporaryPeek = null;
                     document.getElementById('peek-inline-banner')?.remove();
                     nextTurn();
@@ -470,17 +482,40 @@
                 const tag = pedroCaller === idx ? ' · <strong>PEDRO</strong>' : '';
                 const headerRow = document.createElement('div');
                 headerRow.className = 'player-header-row';
+
+                const leftGroup = document.createElement('div');
+                leftGroup.className = 'player-header-left';
                 const h2 = document.createElement('h2');
                 h2.innerHTML = `${p.name}${tag}`;
-                headerRow.appendChild(h2);
+                leftGroup.appendChild(h2);
+
+                if (idx === 1 && !handStarted) {
+                    const oppCount = Math.max(1, players.length - 1);
+                    const stepper = document.createElement('div');
+                    stepper.className = 'opponent-stepper';
+                    const minusBtn = document.createElement('button');
+                    minusBtn.type = 'button';
+                    minusBtn.textContent = '−';
+                    minusBtn.disabled = oppCount <= 1;
+                    minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
+                    const countLbl = document.createElement('span');
+                    countLbl.className = 'opponent-count-label';
+                    countLbl.textContent = `${oppCount}/5`;
+                    const plusBtn = document.createElement('button');
+                    plusBtn.type = 'button';
+                    plusBtn.textContent = '+';
+                    plusBtn.disabled = oppCount >= 5;
+                    plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
+                    stepper.append(minusBtn, countLbl, plusBtn);
+                    leftGroup.appendChild(stepper);
+                }
+                headerRow.appendChild(leftGroup);
 
                 if (idx > 0) {
-                    const oppControls = document.createElement('div');
-                    oppControls.className = 'opponent-stepper';
-
                     const diffSel = document.createElement('select');
                     diffSel.className = 'opponent-diff-select';
                     diffSel.setAttribute('aria-label', `Dificultad de ${p.name}`);
+                    diffSel.disabled = handStarted;
                     [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']].forEach(([val, lbl]) => {
                         const opt = document.createElement('option');
                         opt.value = val;
@@ -489,29 +524,11 @@
                         diffSel.appendChild(opt);
                     });
                     diffSel.addEventListener('change', () => {
+                        if (handStarted) return;
                         p.difficulty = diffSel.value;
                         aiDifficulties[idx - 1] = diffSel.value;
                     });
-                    oppControls.appendChild(diffSel);
-
-                    if (idx === 1) {
-                        const oppCount = Math.max(1, players.length - 1);
-                        const minusBtn = document.createElement('button');
-                        minusBtn.type = 'button';
-                        minusBtn.textContent = '−';
-                        minusBtn.disabled = oppCount <= 1;
-                        minusBtn.addEventListener('click', () => changeOpponentCount(oppCount - 1));
-                        const countLbl = document.createElement('span');
-                        countLbl.className = 'opponent-count-label';
-                        countLbl.textContent = `${oppCount}/5`;
-                        const plusBtn = document.createElement('button');
-                        plusBtn.type = 'button';
-                        plusBtn.textContent = '+';
-                        plusBtn.disabled = oppCount >= 5;
-                        plusBtn.addEventListener('click', () => changeOpponentCount(oppCount + 1));
-                        oppControls.append(minusBtn, countLbl, plusBtn);
-                    }
-                    headerRow.appendChild(oppControls);
+                    headerRow.appendChild(diffSel);
                 }
                 div.appendChild(headerRow);
 
@@ -548,6 +565,8 @@
             });
 
             const deckCardEl = document.getElementById('deck-card');
+            const newRoundBtn = document.getElementById('new-round-btn');
+            if (newRoundBtn) newRoundBtn.style.display = roundFinished ? 'inline-flex' : 'none';
             document.getElementById('deck-count').textContent = deck.length;
             const deckSubEl = document.getElementById('deck-subcount');
             if (deckSubEl) deckSubEl.textContent = `${deck.length} carta${deck.length === 1 ? '' : 's'}`;
@@ -717,8 +736,16 @@
         document.getElementById('new-game-btn')?.addEventListener('click', () => {
             history = [];
             eventLog = [];
+            handStarted = false;
+            roundFinished = false;
             messageEl.innerHTML = '';
+            renderScores();
             startIntegratedPeek(true);
+        });
+        document.getElementById('new-round-btn')?.addEventListener('click', () => {
+            roundFinished = false;
+            messageEl.innerHTML = '';
+            startIntegratedPeek(false);
         });
         document.getElementById('clear-log')?.addEventListener('click', () => { messageEl.innerHTML = ''; });
         viewScoresBtn?.addEventListener('click', () => { showModal(document.getElementById('scores').innerHTML); });
