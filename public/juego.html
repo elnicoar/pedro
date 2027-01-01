@@ -13,7 +13,7 @@
         <div class="topbar-brand">
             <span aria-hidden="true">♠</span>
             <span>Pedro</span>
-            <span id="app-version" class="app-version-badge">v0.0.26</span>
+            <span id="app-version" class="app-version-badge">v0.0.27</span>
         </div>
         <div class="header-actions">
             <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:0.25rem;"><input type="checkbox" id="debug-mode"> Debug</label>
@@ -141,6 +141,9 @@
         let temporaryPeek = null; // { playerIdx, cardIdx, card }
         let mirrorWindowToken = 0;
         let mirrorTimers = [];
+        let initialPeekPhase = false;
+        let initialPeekCount = 0;
+        let aiPeekMarks = [];
 
         const debugCheckbox = document.getElementById('debug-mode');
         const difficultySelect = document.getElementById('difficulty');
@@ -531,7 +534,57 @@
             lastSwapped = null;
             pedroCaller = null;
             pedroPendingFor = null;
-            newHand(true);
+            startIntegratedPeek(true);
+        }
+
+        function startIntegratedPeek(initial = false) {
+            pedroCaller = null;
+            pedroPendingFor = null;
+            lastSwapped = null;
+            drawnCard = null;
+            selectedCard = null;
+            turnActionTaken = false;
+            pendingAbility = null;
+            pendingSwapTarget = null;
+            temporaryPeek = null;
+            initialPeekPhase = true;
+            initialPeekCount = 0;
+            if (initial) logEvent('hand_start', 'Mano inicial iniciada (peek integrado)');
+
+            deck = createDeck(totalPlayers);
+            discard = [deck.pop()];
+            players = [];
+            aiPeekMarks = [];
+
+            for (let i = 0; i < totalPlayers; i += 1) {
+                const hand = [];
+                for (let j = 0; j < 4; j += 1) {
+                    const card = deck.pop();
+                    hand.push({ card, viewed: false, known: null });
+                }
+                const memory = Array.from({ length: totalPlayers }, () => Array(4).fill(null));
+                players.push({
+                    hand,
+                    name: i === 0 ? 'Vos' : `Oponente ${i}`,
+                    memory,
+                });
+                if (i > 0) {
+                    const idxA = 0;
+                    const idxB = 1;
+                    hand[idxA].known = hand[idxA].card;
+                    hand[idxB].known = hand[idxB].card;
+                    aiPeekMarks.push({ playerIdx: i, cardIdx: idxA }, { playerIdx: i, cardIdx: idxB });
+                }
+            }
+
+            currentPlayer = totalPlayers - 1;
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            if (debugCheckbox.checked) {
+                document.getElementById('difficulty-label').style.display = 'inline';
+            }
+            renderScores();
+            render();
         }
 
         function newHand(initial = false) {
@@ -803,6 +856,28 @@
         }
 
         function render() {
+            const existingBanner = document.getElementById('peek-inline-banner');
+            if (existingBanner) existingBanner.remove();
+            if (initialPeekPhase) {
+                const gameEl = document.getElementById('game');
+                const banner = document.createElement('div');
+                banner.id = 'peek-inline-banner';
+                banner.className = 'peek-inline-banner';
+                const remaining = Math.max(0, 2 - initialPeekCount);
+                banner.innerHTML = `<div><strong>Mirada inicial:</strong> elegí ${remaining} carta${remaining === 1 ? '' : 's'} de tu mano. Las cartas en gris son las que miraron los oponentes.</div>`;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = initialPeekCount >= 2 ? 'Comenzar mano' : 'Saltar / Comenzar mano';
+                btn.addEventListener('click', () => {
+                    initialPeekPhase = false;
+                    temporaryPeek = null;
+                    const bannerNow = document.getElementById('peek-inline-banner');
+                    if (bannerNow) bannerNow.remove();
+                    nextTurn();
+                });
+                banner.appendChild(btn);
+                gameEl?.prepend(banner);
+            }
             const debug = debugCheckbox.checked;
             const playersDiv = document.getElementById('players');
             playersDiv.innerHTML = '';
@@ -831,7 +906,10 @@
                     }
 
                     const isSelected = idx === 0 && selectedCard === cIdx;
-                    const isPeeked = temporaryPeek && temporaryPeek.playerIdx === idx && temporaryPeek.cardIdx === cIdx;
+                    const isPeeked =
+                        (temporaryPeek && temporaryPeek.playerIdx === idx && temporaryPeek.cardIdx === cIdx) ||
+                        (initialPeekPhase && idx === 0 && c.viewed);
+                    const isAiGray = initialPeekPhase && idx > 0 && aiPeekMarks.some((m) => m.playerIdx === idx && m.cardIdx === cIdx);
                     const showFace = debug || isPeeked;
                     const isTargetable =
                         (pendingAbility === 'peek-own' && idx === 0) ||
@@ -843,7 +921,7 @@
                         'card' +
                         (showFace ? (isRedCard(c.card) ? ' red' : '') : ' hidden') +
                         (isSelected ? ' selected' : '') +
-                        (isPeeked ? ' peeked' : '') +
+                        (isPeeked ? ' peeked' : '') + (isAiGray ? ' ai-peeked-gray' : '') +
                         (isTargetable ? ' targetable' : '');
                     cardDiv.textContent = showFace ? c.card : '';
 
@@ -885,6 +963,18 @@
         }
 
         function handleCardClick(playerIdx, cardIdx) {
+            if (initialPeekPhase) {
+                if (playerIdx !== 0) return;
+                const slot = players[0]?.hand?.[cardIdx];
+                if (!slot || !slot.card || slot.viewed) return;
+                if (initialPeekCount >= 2) return;
+                slot.viewed = true;
+                slot.known = slot.card;
+                initialPeekCount += 1;
+                temporaryPeek = { playerIdx: 0, cardIdx, card: slot.card };
+                render();
+                return;
+            }
             if (pendingAbility === 'peek-own' && playerIdx === 0) {
                 const card = players[0].hand[cardIdx].card;
                 players[0].hand[cardIdx].known = card;
