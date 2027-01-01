@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Juego del Pedro</title>
-    <link rel="stylesheet" href="./css/game.css">
+    <link rel="stylesheet" href="./css/styles.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♠</text></svg>">
 </head>
 <body>
@@ -16,7 +16,7 @@
             <option value="dificil">Difícil</option>
         </select></label>
         <button id="open-help" type="button">Ayuda</button>
-        <span id="app-version">v0.0.21</span>
+        <span id="app-version" class="app-version-badge">v0.0.23</span>
     </div>
 
     <div id="setup">
@@ -448,6 +448,10 @@
                 table.innerHTML += row;
             });
             scoresDiv.appendChild(table);
+            const legend = document.createElement('p');
+            legend.className = 'scores-legend';
+            legend.textContent = 'Nota: si ves "20 → -10", 20 es la suma de cartas de esa mano y -10 el puntaje ajustado por cantar Pedro con el menor total (menor puntaje gana).';
+            scoresDiv.appendChild(legend);
 
             const minTotal = Math.min(...totals);
             const rows = table.querySelectorAll('tr');
