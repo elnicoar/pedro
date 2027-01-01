@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.83</span>
+                    <span id="app-version" class="app-version-badge">v0.0.84</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -138,7 +138,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.83');
+        console.log('[Pedro] v0.0.84');
 
         let deck = [];
         let discard = [];
@@ -345,9 +345,14 @@
                 globalThis.__pedroBlockAiUntilUser = true;
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
                 setTimeout(() => {
+                    const needRender = (typeof currentPlayer !== 'undefined' && currentPlayer !== 0);
                     currentPlayer = 0;
+                    turnActionTaken = false;
+                    drawnCard = null;
+                    pendingAbility = null;
                     if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
-                }, 0);
+                    if (needRender && typeof render === 'function') render();
+                }, 30);
                 if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
 
                 const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
@@ -547,6 +552,7 @@
         }
 
         function nextTurn() {
+            globalThis.__pedroBlockAiUntilUser = false;
             currentPlayer = (currentPlayer + 1) % players.length;
             turnActionTaken = false;
             selectedCard = null;
@@ -1345,7 +1351,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.83', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.84', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
