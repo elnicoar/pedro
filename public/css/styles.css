@@ -1044,3 +1044,31 @@ header .brand h1 {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* === v0.0.101: Vuelo limpio 68x96 y carta robada grisada en mesa IA === */
+.flying-card {
+  position: fixed !important;
+  z-index: 4000 !important;
+  pointer-events: none !important;
+  width: 68px !important;
+  height: 96px !important;
+  min-width: 68px !important;
+  min-height: 96px !important;
+  max-width: 68px !important;
+  max-height: 96px !important;
+  border-radius: 10px !important;
+  transform-origin: center center !important;
+  box-sizing: border-box !important;
+}
+.ai-drawn-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 96px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  border: 2px dashed #64748b;
+}
