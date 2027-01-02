@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.106</span>
+                    <span id="app-version" class="app-version-badge">v0.0.107</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.106');
+        console.log('[Pedro] v0.0.107');
 
         let deck = [];
         let discard = [];
@@ -499,20 +499,79 @@
 
         let mirrorPaused = false;
         let mirrorPauseTimer = null;
-        function setMirrorPause(paused) {
-            mirrorPaused = Boolean(paused);
-            if (mirrorPauseTimer) { clearTimeout(mirrorPauseTimer); mirrorPauseTimer = null; }
-            if (mirrorPaused && typeof aiTimer !== 'undefined' && aiTimer) {
-                clearTimeout(aiTimer);
-                aiTimer = null;
-            }
+        let mirrorSecondsLeft = 0;
+        let mirrorCountdownInterval = null;
+
+        function updateMirrorButtonUi() {
             const callBtn = document.getElementById('call-mirror-btn');
-            if (callBtn) {
-                callBtn.classList.toggle('is-active', mirrorPaused);
-                callBtn.textContent = mirrorPaused ? 'Espejito pausado (elegí carta)' : 'Cantar Espejito';
+            if (!callBtn) return;
+            const hasSelection = selectedCard !== null && selectedCard !== undefined;
+            callBtn.classList.toggle('is-active', mirrorPaused);
+            callBtn.classList.toggle('mirror-active-btn', mirrorPaused);
+            if (mirrorPaused) {
+                callBtn.innerHTML = `Ejecutar Espejito <span class="mirror-countdown-badge">${mirrorSecondsLeft}s</span>`;
+                callBtn.disabled = Boolean(drawnCard) || !hasSelection;
+            } else {
+                callBtn.textContent = 'Cantar Espejito';
+                callBtn.disabled = Boolean(drawnCard);
             }
-            if (mirrorPaused && typeof messageEl !== 'undefined' && messageEl) {
-                messageEl.innerHTML = '<strong>¡Espejito cantado!</strong> Juego pausado: elegí tu carta y tocá <strong>Espejito</strong>.';
+        }
+
+        function clearMirrorTimers() {
+            if (mirrorPauseTimer) { clearTimeout(mirrorPauseTimer); mirrorPauseTimer = null; }
+            if (mirrorCountdownInterval) { clearInterval(mirrorCountdownInterval); mirrorCountdownInterval = null; }
+            mirrorSecondsLeft = 0;
+        }
+
+        function setMirrorPause(paused) {
+            const nextPaused = Boolean(paused);
+            if (!nextPaused && mirrorPaused && mirrorSecondsLeft > 0) {
+                // Solo se limpia al ejecutar/resolver o vencer el temporizador
+            }
+            clearMirrorTimers();
+            mirrorPaused = nextPaused;
+            if (mirrorPaused) {
+                mirrorPauseUntil = Date.now() + 15000;
+                globalThis.__pedroBlockAiUntilUser = true;
+                if (typeof aiTimer !== 'undefined' && aiTimer) {
+                    clearTimeout(aiTimer);
+                    aiTimer = null;
+                }
+                mirrorSecondsLeft = 15;
+                updateMirrorButtonUi();
+                if (typeof messageEl !== 'undefined' && messageEl) {
+                    messageEl.innerHTML = '<strong>¡Espejito cantado!</strong> Juego pausado (<strong>15s</strong>): elegí tu carta y tocá <strong>Ejecutar Espejito</strong>.';
+                }
+                mirrorCountdownInterval = setInterval(() => {
+                    mirrorSecondsLeft = Math.max(0, mirrorSecondsLeft - 1);
+                    updateMirrorButtonUi();
+                    if (mirrorSecondsLeft > 0 && typeof messageEl !== 'undefined' && messageEl) {
+                        messageEl.innerHTML = `<strong>¡Espejito cantado!</strong> Juego pausado (<strong>${mirrorSecondsLeft}s</strong>): elegí tu carta y tocá <strong>Ejecutar Espejito</strong>.`;
+                    }
+                }, 1000);
+                mirrorPauseTimer = setTimeout(() => {
+                    if (!mirrorPaused) return;
+                    mirrorPaused = false;
+                    mirrorPauseUntil = 0;
+                    clearMirrorTimers();
+                    selectedCard = null;
+                    ensureDeckForDraw();
+                    const penCard = deck.pop();
+                    if (penCard) applyPenaltyCard(players, 0, penCard);
+                    globalThis.__pedroBlockAiUntilUser = false;
+                    updateMirrorButtonUi();
+                    render();
+                    if (typeof messageEl !== 'undefined' && messageEl) {
+                        messageEl.innerHTML = '<strong>Se acabó el tiempo del Espejito (15s):</strong> perdiste la ventana y recibiste <strong>+1 carta</strong> de penalización.';
+                    }
+                    if (currentPlayer !== 0) {
+                        aiTimer = setTimeout(() => { aiTurn(); }, 900);
+                    }
+                }, 15000);
+            } else {
+                mirrorPauseUntil = 0;
+                globalThis.__pedroBlockAiUntilUser = false;
+                updateMirrorButtonUi();
             }
         }
 
@@ -709,11 +768,21 @@
             const hasDrawn = Boolean(typeof drawnCard !== 'undefined' && drawnCard);
             const callBtn = document.getElementById('call-mirror-btn');
             const mirBtn = document.getElementById('mirror-btn');
-            if (callBtn) callBtn.disabled = hasDrawn;
-            if (mirBtn) mirBtn.disabled = hasDrawn;
+            const hasSelection = selectedCard !== null && selectedCard !== undefined;
             if (hasDrawn && typeof mirrorPaused !== 'undefined' && mirrorPaused && typeof setMirrorPause === 'function') {
                 setMirrorPause(false);
             }
+            if (callBtn) {
+                if (hasDrawn) {
+                    callBtn.disabled = true;
+                } else if (mirrorPaused) {
+                    callBtn.disabled = !hasSelection;
+                } else {
+                    callBtn.disabled = false;
+                }
+                if (!hasDrawn) updateMirrorButtonUi();
+            }
+            if (mirBtn) mirBtn.disabled = hasDrawn || !hasSelection;
         }
         function renderStateInspector() {
             syncMirrorButtonsState();
@@ -1115,7 +1184,15 @@
 
         document.getElementById('call-mirror-btn')?.addEventListener('click', () => {
             if (drawnCard) return;
-            setMirrorPause(!mirrorPaused);
+            if (mirrorPaused) {
+                if (selectedCard === null || selectedCard === undefined) {
+                    syncMirrorButtonsState();
+                    return;
+                }
+                document.getElementById('mirror-btn')?.click();
+            } else {
+                setMirrorPause(true);
+            }
         });
 
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
