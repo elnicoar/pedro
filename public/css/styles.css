@@ -1033,3 +1033,14 @@ header .brand h1 {
   outline: 2px solid #94a3b8;
   opacity: 0.92;
 }
+
+.mirror-active-btn {
+  background: #b45309 !important;
+  border-color: #fbbf24 !important;
+  color: #ffffff !important;
+}
+.mirror-countdown-badge {
+  margin-left: 0.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
