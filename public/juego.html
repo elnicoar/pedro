@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.97</span>
+                    <span id="app-version" class="app-version-badge">v0.0.100</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.97');
+        console.log('[Pedro] v0.0.100');
 
         let deck = [];
         let discard = [];
@@ -911,10 +911,23 @@
                 });
                 return;
             }
-            if (playerIdx === 0 && !pendingAbility) {
-                selectedCard = cardIdx;
-                render();
+            if (playerIdx === 0) {
+            const canSelectOwn = Boolean(
+                (typeof mirrorPaused !== 'undefined' && mirrorPaused) ||
+                drawnCard ||
+                pendingAbility
+            );
+            if (!canSelectOwn) {
+                if (selectedCard !== null) {
+                    selectedCard = null;
+                    render();
+                }
+                return;
             }
+            selectedCard = (selectedCard === cardIdx) ? null : cardIdx;
+            render();
+            return;
+        }
         }
 
         document.getElementById('draw-deck')?.addEventListener('click', async () => {
