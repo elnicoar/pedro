@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.93</span>
+                    <span id="app-version" class="app-version-badge">v0.0.94</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.93');
+        console.log('[Pedro] v0.0.94');
 
         let deck = [];
         let discard = [];
@@ -189,7 +189,9 @@
                 const ghost = document.createElement('div');
                 const isRed = faceUp && typeof isRedCard === 'function' && isRedCard(label);
                 ghost.className = `flying-card ${faceUp ? 'face-up' : 'face-down'}${isRed ? ' red' : ''}`;
-                ghost.textContent = faceUp ? label : '';
+                const cleanLabel = typeof label === 'string' ? label.trim() : '';
+                const isCoordOnly = /^[A-Z]\d+$/.test(cleanLabel);
+                ghost.textContent = (faceUp && cleanLabel && !isCoordOnly) ? cleanLabel : '';
                 ghost.style.left = `${r1.left}px`;
                 ghost.style.top = `${r1.top}px`;
                 ghost.style.width = `${r1.width}px`;
@@ -975,16 +977,17 @@
 
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
-            const srcEl = document.querySelector('#player-human .grid .card.selected')
-                || document.querySelector('#player-human .grid .card');
-            const dstEl = document.getElementById('discard-card');
-            if (srcEl && dstEl && typeof animateCardFlight === 'function') {
-                await animateCardFlight(srcEl, dstEl, { faceUp: true, label: srcEl.textContent.trim(), durationMs: 900 });
-            }
             if (selectedCard === null || pendingAbility) return;
             const topDiscard = discard[discard.length - 1];
-            const ownObj = players[0].hand[selectedCard];
-            if (!ownObj || !topDiscard) return;
+            const ownObj = players[0]?.hand?.[selectedCard];
+            if (!ownObj || !ownObj.card || !topDiscard) return;
+            const srcEl = document.querySelector(`#player-human .grid .card[data-card-index="${selectedCard}"]`)
+                || document.querySelectorAll('#player-human .grid .card')[selectedCard]
+                || document.querySelector('#player-human .grid .card.selected');
+            const dstEl = document.getElementById('discard-card');
+            if (srcEl && dstEl && typeof animateCardFlight === 'function') {
+                await animateCardFlight(srcEl, dstEl, { faceUp: true, label: ownObj.card, durationMs: 900 });
+            }
             if (cardsMatchRank(ownObj.card, topDiscard)) {
                 const removedCard = ownObj.card;
                 players[0].hand[selectedCard] = null;
@@ -1366,7 +1369,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.93', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.94', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
