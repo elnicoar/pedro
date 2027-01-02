@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.95</span>
+                    <span id="app-version" class="app-version-badge">v0.0.96</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.95');
+        console.log('[Pedro] v0.0.96');
 
         let deck = [];
         let discard = [];
@@ -593,29 +593,32 @@
                 if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
             });
 
-            messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo...`;
-            const targetEl = swapIdx > -1 ? oppCards[swapIdx] : discardEl;
-            await animateCardFlight(deckEl, targetEl, { faceUp: false, durationMs: 1850 });
-            await sleep(950);
+            const oppPanel = document.querySelector(`.player-opponent[data-opponent-index="${aiIdx}"]`);
+            const anchorEl = (swapIdx > -1 ? oppCards[swapIdx] : null) || oppCards[0] || oppPanel || discardEl;
+            messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo y la lleva a su mesa...`;
+            await animateCardFlight(deckEl, anchorEl, { faceUp: false, durationMs: 1500 });
+            await sleep(850);
 
             if (swapIdx > -1) {
                 const old = p.hand[swapIdx].card;
                 p.hand[swapIdx].card = card;
+                p.hand[swapIdx].viewed = false;
                 p.hand[swapIdx].known = card;
-                messageEl.innerHTML = `<strong>${p.name}</strong> cambia una carta de su mano y descarta al pozo...`;
-                await animateCardFlight(oppCards[swapIdx], discardEl, { faceUp: false, durationMs: 1800 });
+                messageEl.innerHTML = `<strong>${p.name}</strong> cambia una carta de su mano y descarta <strong>${old}</strong> al pozo...`;
+                await animateCardFlight(oppCards[swapIdx] || anchorEl, discardEl, { faceUp: true, label: old, durationMs: 1500 });
                 discard.push(old);
                 lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
                 if (oppCards[swapIdx]) {
                     oppCards[swapIdx].classList.add('ai-move-highlight');
-                    await sleep(2000);
+                    await sleep(1800);
                     oppCards[swapIdx]?.classList.remove('ai-move-highlight');
                 }
             } else {
+                messageEl.innerHTML = `<strong>${p.name}</strong> descarta <strong>${card}</strong> al pozo.`;
+                await animateCardFlight(anchorEl, discardEl, { faceUp: true, label: card, durationMs: 1400 });
                 discard.push(card);
                 lastSwapped = null;
-                messageEl.innerHTML = `<strong>${p.name}</strong> descarta la carta robada.`;
-                await sleep(1350);
+                await sleep(900);
             }
             scheduleAiMirrorWindow();
             drawnCard = null;
@@ -913,14 +916,19 @@
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase || !discard.length) return;
             const card = discard[discard.length - 1];
+            const underCard = discard.length > 1 ? discard[discard.length - 2] : '';
             const fromEl = document.getElementById('discard-card');
             const topSpan = document.getElementById('discard-top');
             const playerGrid = document.querySelector('#player-human .grid');
-            if (fromEl) fromEl.style.visibility = 'hidden';
-            if (topSpan) topSpan.style.visibility = 'hidden';
+            if (topSpan) {
+                topSpan.textContent = underCard || 'Vacío';
+                topSpan.style.visibility = underCard ? 'visible' : 'hidden';
+            }
+            if (fromEl) {
+                fromEl.className = underCard ? ('pile-card discard-pile' + (isRedCard(underCard) ? ' red' : '')) : 'pile-card discard-pile empty';
+            }
             await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
             discard.pop();
-            if (fromEl) fromEl.style.visibility = '';
             if (topSpan) topSpan.style.visibility = '';
             drawnCard = card;
             drawnFromDeck = false;
@@ -977,13 +985,13 @@
             const slotEl = handCards[swapIdx] || document.querySelector('#player-human .grid');
             const discardEl = document.getElementById('discard-card');
 
-            if (drawnEl) drawnEl.style.visibility = 'hidden';
-            if (drawnEl && slotEl && typeof animateCardFlight === 'function') {
-                await animateCardFlight(drawnEl, slotEl, { faceUp: true, label: incoming, durationMs: 1100 });
-            }
             if (slotEl) slotEl.style.visibility = 'hidden';
             if (slotEl && discardEl && typeof animateCardFlight === 'function') {
                 await animateCardFlight(slotEl, discardEl, { faceUp: true, label: old, durationMs: 1200 });
+            }
+            if (drawnEl) drawnEl.style.visibility = 'hidden';
+            if (drawnEl && slotEl && typeof animateCardFlight === 'function') {
+                await animateCardFlight(drawnEl, slotEl, { faceUp: false, label: incoming, durationMs: 1100 });
             }
             if (drawnEl) drawnEl.style.visibility = '';
             if (slotEl) slotEl.style.visibility = '';
@@ -1397,7 +1405,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.95', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.96', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
