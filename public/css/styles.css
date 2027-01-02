@@ -1072,3 +1072,28 @@ header .brand h1 {
   font-size: 0.9rem;
   border: 2px dashed #64748b;
 }
+
+
+/* === v0.0.103: Robada a la derecha en IA/humano, botón único Espejito y acciones compactas === */
+.player-hand-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  gap: 0.65rem !important;
+}
+.player-hand-row .drawn-hand-slot {
+  flex: 0 0 auto !important;
+  margin-left: 0.35rem !important;
+}
+#mirror-btn.unified-hidden {
+  display: none !important;
+}
+.player-human-actions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+  max-width: 340px;
+}

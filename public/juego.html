@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.102</span>
+                    <span id="app-version" class="app-version-badge">v0.0.103</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -63,7 +63,7 @@
                     <button id="swap" type="button">Cambiar</button>
                     <button id="pedro" type="button">Cantar Pedro</button>
                     <button id="call-mirror-btn" type="button">Cantar Espejito</button>
-                    <button id="mirror-btn" type="button">Espejito</button>
+                    <button id="mirror-btn" type="button" class="unified-hidden" aria-hidden="true" tabindex="-1">Espejito</button>
                     <button id="view-scores" type="button">Ver Puntajes</button>
                     <button id="clear-log" type="button">Limpiar log</button>
                     <button id="new-game-btn" type="button">Nueva partida</button>
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.102');
+        console.log('[Pedro] v0.0.103');
 
         let deck = [];
         let discard = [];
@@ -695,6 +695,16 @@
         nextTurn();
     }
 
+
+    function dockActionsToHumanHand() {
+        const actionsEl = document.getElementById('actions');
+        const humanRow = document.querySelector('#player-human .player-hand-row');
+        if (actionsEl && humanRow && actionsEl.parentElement !== humanRow) {
+            actionsEl.classList.add('player-human-actions-inline');
+            humanRow.appendChild(actionsEl);
+        }
+    }
+
         function syncMirrorButtonsState() {
             const hasDrawn = Boolean(typeof drawnCard !== 'undefined' && drawnCard);
             const callBtn = document.getElementById('call-mirror-btn');
@@ -706,6 +716,7 @@
             }
         }
         function renderStateInspector() {
+            dockActionsToHumanHand();
             syncMirrorButtonsState();
             const el = document.getElementById('state-inspector');
             if (!el) return;
