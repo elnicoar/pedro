@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.104</span>
+                    <span id="app-version" class="app-version-badge">v0.0.105</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.104');
+        console.log('[Pedro] v0.0.105');
 
         let deck = [];
         let discard = [];
@@ -517,7 +517,7 @@
         }
 
         function scheduleAiMirrorWindow() {
-            if (mirrorPaused) return;
+            if (mirrorPaused || Date.now() < mirrorPauseUntil) return;
             if (!Array.isArray(players) || !players.length) return;
             const topDiscard = Array.isArray(discard) ? discard[discard.length - 1] : null;
             if (!topDiscard) return;
@@ -1051,6 +1051,7 @@
             if (fromEl) fromEl.style.visibility = '';
             drawnCard = null;
             drawnFromDeck = false;
+            if (typeof syncMirrorButtonsState === 'function') syncMirrorButtonsState();
             discard.push(card);
             lastSwapped = null;
             scheduleAiMirrorWindow();
@@ -1108,6 +1109,7 @@
             drawnCard = null;
             drawnFromDeck = false;
             selectedCard = null;
+            if (typeof syncMirrorButtonsState === 'function') syncMirrorButtonsState();
             nextTurn();
         });
 
