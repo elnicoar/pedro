@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.117</span>
+                    <span id="app-version" class="app-version-badge">v0.0.118</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -69,6 +69,7 @@
                     <button id="new-game-btn" type="button">Nueva partida</button>
                     <button id="new-round-btn" type="button" style="display:none;">Nueva ronda</button>
                     <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
+                <button id="debug-pause-btn" type="button" style="display:none;">PAUSA (DEBUG)</button>
                     <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
                     <button id="next-ai" type="button">Siguiente Movimiento AI</button>
                     <div id="message"></div>
@@ -139,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.117');
+        console.log('[Pedro] v0.0.118');
 
         let deck = [];
         let discard = [];
@@ -803,13 +804,12 @@
         }
 
 
-        function getExcelPosLabel(cardIdx, handLen = 4) {
-            const cols = handLen > 4 ? 3 : 2;
-            const colIdx = cardIdx % cols;
-            const rowIdx = Math.floor(cardIdx / cols) + 1;
-            const colLetter = String.fromCharCode(65 + colIdx);
-            return `${colLetter}${rowIdx}`;
-        }
+        function getExcelPosLabel(idx, total) {
+        const cols = total === 5 ? 3 : (total > 4 ? 4 : 2);
+        const colLetter = String.fromCharCode(65 + (idx % cols));
+        const rowNum = Math.floor(idx / cols) + 1;
+        return `${colLetter}${rowNum}`;
+    }
 
         function render() {
             document.getElementById('peek-inline-banner')?.remove();
