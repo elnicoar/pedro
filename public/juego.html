@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.111</span>
+                    <span id="app-version" class="app-version-badge">v0.0.112</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.111');
+        console.log('[Pedro] v0.0.112');
 
         let deck = [];
         let discard = [];
@@ -1049,12 +1049,14 @@
                 });
                 return;
             }
-            if (playerIdx === 0) {
-            const canSelectOwn = Boolean(
-                (typeof mirrorPaused !== 'undefined' && mirrorPaused) ||
-                drawnCard ||
-                pendingAbility
-            );
+            if (playerIdx === 0 && typeof mirrorPaused !== 'undefined' && mirrorPaused) {
+            selectedCard = (selectedCard === cardIdx) ? null : cardIdx;
+            if (typeof syncMirrorButtonsState === 'function') syncMirrorButtonsState();
+            render();
+            return;
+        }
+        if (playerIdx === 0) {
+            const canSelectOwn = Boolean(drawnCard || pendingAbility);
             if (!canSelectOwn) {
                 if (selectedCard !== null) {
                     selectedCard = null;
@@ -1194,7 +1196,9 @@
 
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
-            if (drawnCard || selectedCard === null || pendingAbility) return;
+            if (drawnCard || selectedCard === null) return;
+        if (pendingAbility && !mirrorPaused) return;
+        if (pendingAbility && mirrorPaused) pendingAbility = null;
             const topDiscard = discard[discard.length - 1];
             const ownObj = players[0]?.hand?.[selectedCard];
             if (!ownObj || !ownObj.card || !topDiscard) return;
