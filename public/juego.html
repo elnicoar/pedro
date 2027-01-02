@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.123</span>
+                    <span id="app-version" class="app-version-badge">v0.0.124</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -140,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.123');
+        console.log('[Pedro] v0.0.124');
 
         let deck = [];
         let discard = [];
@@ -599,6 +599,7 @@
         }
 
         function nextTurn() {
+            if (debugPaused || globalThis.__pedroDebugPaused) return;
             if (typeof mirrorPaused !== 'undefined' && (mirrorPaused || Date.now() < mirrorPauseUntil)) return;
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             currentPlayer = (currentPlayer + 1) % players.length;
@@ -658,6 +659,7 @@
 
         messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
         await sleep(1600);
+            if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || Date.now() < mirrorPauseUntil || globalThis.__pedroBlockAiUntilUser) return;
 
         const deckEl = document.getElementById('deck-card');
         const discardEl = document.getElementById('discard-card');
@@ -712,6 +714,7 @@
         });
         if (fromDiscard) discard.pop();
         await sleep(1600);
+            if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || Date.now() < mirrorPauseUntil || globalThis.__pedroBlockAiUntilUser) return;
 
         const drawnVal = getCardValue(card);
         let swapIdx = -1;
@@ -742,6 +745,7 @@
             if (updatedCards[swapIdx]) {
                 updatedCards[swapIdx].classList.add('ai-peeked-gray', 'ai-move-highlight');
                 await sleep(2500);
+            if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || Date.now() < mirrorPauseUntil || globalThis.__pedroBlockAiUntilUser) return;
                 updatedCards[swapIdx]?.classList.remove('ai-peeked-gray', 'ai-move-highlight');
             }
         } else {
@@ -752,6 +756,7 @@
             tempSlot?.remove();
             render();
             await sleep(1600);
+            if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || Date.now() < mirrorPauseUntil || globalThis.__pedroBlockAiUntilUser) return;
         }
         scheduleAiMirrorWindow();
         drawnCard = null;
@@ -768,6 +773,28 @@
         }
     }
 
+
+
+    function forceClearMirrorPause() {
+        mirrorPaused = false;
+        mirrorPauseUntil = 0;
+        globalThis.__pedroBlockAiUntilUser = false;
+        if (typeof mirrorSecondsLeft !== 'undefined') mirrorSecondsLeft = 0;
+        if (typeof mirrorPauseTimer !== 'undefined' && mirrorPauseTimer) {
+            clearTimeout(mirrorPauseTimer);
+            mirrorPauseTimer = null;
+        }
+        if (typeof mirrorCountdownInterval !== 'undefined' && mirrorCountdownInterval) {
+            clearInterval(mirrorCountdownInterval);
+            mirrorCountdownInterval = null;
+        }
+        if (typeof clearMirrorTimers === 'function') {
+            try { clearMirrorTimers(); } catch (_) {}
+        }
+        if (typeof updateMirrorButtonUi === 'function') {
+            try { updateMirrorButtonUi(); } catch (_) {}
+        }
+    }
 
         function syncDebugPauseUi() {
             const btn = document.getElementById('debug-pause-btn');
@@ -1276,6 +1303,7 @@
                 selectedCard = null;
                 if (players[0].hand.every((i) => !i || !i.card) && pedroCaller === null) pedroCaller = 0;
                 mirrorPaused = false; mirrorPauseUntil = 0; globalThis.__pedroBlockAiUntilUser = false; if (typeof clearMirrorTimers === 'function') clearMirrorTimers(); if (typeof updateMirrorButtonUi === 'function') updateMirrorButtonUi();
+                forceClearMirrorPause();
                 render();
                 scheduleAiMirrorWindow();
             } else {
