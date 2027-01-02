@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.124</span>
+                    <span id="app-version" class="app-version-badge">v0.0.125</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -140,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.124');
+        console.log('[Pedro] v0.0.125');
 
         let deck = [];
         let discard = [];
@@ -346,7 +346,7 @@
                 drawnCard = null;
                 pendingAbility = null;
                 globalThis.__pedroBlockAiUntilUser = true;
-                if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+                if (globalThis.__pedroAiTimer) { clearTimeout(globalThis.__pedroAiTimer); globalThis.__pedroAiTimer = null; }
 
                 const targetArr = Array.isArray(players) ? players : (globalThis.__pedroPlayers = []);
                 const prevSnapshot = targetArr.slice();
@@ -696,7 +696,7 @@
         if (oppGrid) {
             tempSlot = document.createElement('div');
             tempSlot.className = 'drawn-hand-slot';
-            tempSlot.innerHTML = `<div class="card ai-peeked-gray">?</div><span class="drawn-hand-label">Robada</span>`;
+            tempSlot.innerHTML = `<div class="card hidden ai-peeked-gray">?</div><span class="drawn-hand-label">Robada</span>`;
             const oppHandRow = oppGrid?.parentElement;
             if (oppHandRow && oppHandRow.classList.contains('player-hand-row')) {
                 oppHandRow.appendChild(tempSlot);
@@ -823,13 +823,13 @@
         debugPaused = !(debugPaused || globalThis.__pedroDebugPaused);
         globalThis.__pedroDebugPaused = debugPaused;
         if (debugPaused) {
-            if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+            if (globalThis.__pedroAiTimer) { clearTimeout(globalThis.__pedroAiTimer); globalThis.__pedroAiTimer = null; }
             if (typeof mirrorPauseTimer !== 'undefined' && mirrorPauseTimer) { clearTimeout(mirrorPauseTimer); mirrorPauseTimer = null; }
             if (typeof mirrorCountdownInterval !== 'undefined' && mirrorCountdownInterval) { clearInterval(mirrorCountdownInterval); mirrorCountdownInterval = null; }
         }
         syncDebugPauseUi();
         if (!debugPaused && currentPlayer !== 0 && !roundFinished && !mirrorPaused) {
-            aiTimer = setTimeout(() => { aiTurn(); }, 400);
+            if (!globalThis.__pedroAiRunning) { globalThis.__pedroAiTimer = setTimeout(() => { globalThis.__pedroAiTimer = null; aiTurn(); }, 400); }
         }
     });
     syncDebugPauseUi();
@@ -843,9 +843,7 @@
                 setMirrorPause(false);
             }
             if (callBtn) {
-                if (hasDrawn) {
-                    callBtn.disabled = true;
-                } else if (mirrorPaused) {
+                if (hasDrawn || !Array.isArray(discard) || discard.length === 0) { callBtn.disabled = true; } else if (mirrorPaused) {
                     callBtn.disabled = !hasSelection;
                 } else {
                     callBtn.disabled = false;
@@ -903,7 +901,7 @@
                     selectedCard = null;
                     pendingAbility = null;
                     pendingSwapTarget = null;
-                    if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+                    if (globalThis.__pedroAiTimer) { clearTimeout(globalThis.__pedroAiTimer); globalThis.__pedroAiTimer = null; }
                     document.getElementById('peek-inline-banner')?.remove();
                     render();
                     if (typeof messageEl !== 'undefined' && messageEl && typeof t === 'function') {
