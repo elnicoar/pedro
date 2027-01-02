@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.125</span>
+                    <span id="app-version" class="app-version-badge">v0.0.126</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -140,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.125');
+        console.log('[Pedro] v0.0.126');
 
         let deck = [];
         let discard = [];
@@ -694,7 +694,8 @@
         // Crear ranura temporal en la mesa del oponente (igual que la carta robada del jugador)
         let tempSlot = null;
         if (oppGrid) {
-            tempSlot = document.createElement('div');
+            clearOpponentTempSlots(aiIdx);
+                tempSlot = document.createElement('div');
             tempSlot.className = 'drawn-hand-slot';
             tempSlot.innerHTML = `<div class="card hidden ai-peeked-gray">?</div><span class="drawn-hand-label">Robada</span>`;
             const oppHandRow = oppGrid?.parentElement;
@@ -1301,7 +1302,7 @@
                 selectedCard = null;
                 if (players[0].hand.every((i) => !i || !i.card) && pedroCaller === null) pedroCaller = 0;
                 mirrorPaused = false; mirrorPauseUntil = 0; globalThis.__pedroBlockAiUntilUser = false; if (typeof clearMirrorTimers === 'function') clearMirrorTimers(); if (typeof updateMirrorButtonUi === 'function') updateMirrorButtonUi();
-                forceClearMirrorPause();
+                forceClearMirrorPause(); if (typeof messageEl !== 'undefined' && messageEl && !/espejito/i.test(messageEl.textContent || '')) { messageEl.innerHTML = '<strong>Espejito resuelto.</strong>'; }
                 render();
                 scheduleAiMirrorWindow();
             } else {
