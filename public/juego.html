@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.118</span>
+                    <span id="app-version" class="app-version-badge">v0.0.120</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -69,7 +69,7 @@
                     <button id="new-game-btn" type="button">Nueva partida</button>
                     <button id="new-round-btn" type="button" style="display:none;">Nueva ronda</button>
                     <label class="debug-inline-toggle"><input type="checkbox" id="debug-mode"> Debug</label>
-                <button id="debug-pause-btn" type="button" style="display:none;">PAUSA (DEBUG)</button>
+                <button id="debug-pause-btn" type="button">PAUSA (DEBUG)</button>
                     <button id="copy-debug-btn" type="button" style="display:none;">Copiar debug</button>
                     <button id="next-ai" type="button">Siguiente Movimiento AI</button>
                     <div id="message"></div>
@@ -140,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.118');
+        console.log('[Pedro] v0.0.120');
 
         let deck = [];
         let discard = [];
@@ -768,6 +768,30 @@
         }
     }
 
+
+    document.getElementById('debug-mode')?.addEventListener('change', () => {
+        const dbg = document.getElementById('debug-mode');
+        if (!dbg?.checked) {
+            debugPaused = false;
+            globalThis.__pedroDebugPaused = false;
+        }
+        syncDebugPauseUi();
+    });
+    document.getElementById('debug-pause-btn')?.addEventListener('click', () => {
+        debugPaused = !(debugPaused || globalThis.__pedroDebugPaused);
+        globalThis.__pedroDebugPaused = debugPaused;
+        if (debugPaused) {
+            if (typeof aiTimer !== 'undefined' && aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+            if (typeof mirrorPauseTimer !== 'undefined' && mirrorPauseTimer) { clearTimeout(mirrorPauseTimer); mirrorPauseTimer = null; }
+            if (typeof mirrorCountdownInterval !== 'undefined' && mirrorCountdownInterval) { clearInterval(mirrorCountdownInterval); mirrorCountdownInterval = null; }
+        }
+        syncDebugPauseUi();
+        if (!debugPaused && currentPlayer !== 0 && !roundFinished && !mirrorPaused) {
+            aiTimer = setTimeout(() => { aiTurn(); }, 400);
+        }
+    });
+    syncDebugPauseUi();
+    
         function syncMirrorButtonsState() {
             const hasDrawn = Boolean(typeof drawnCard !== 'undefined' && drawnCard);
             const callBtn = document.getElementById('call-mirror-btn');
