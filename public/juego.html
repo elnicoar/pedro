@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.103</span>
+                    <span id="app-version" class="app-version-badge">v0.0.104</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.103');
+        console.log('[Pedro] v0.0.104');
 
         let deck = [];
         let discard = [];
@@ -716,7 +716,6 @@
             }
         }
         function renderStateInspector() {
-            dockActionsToHumanHand();
             syncMirrorButtonsState();
             const el = document.getElementById('state-inspector');
             if (!el) return;
