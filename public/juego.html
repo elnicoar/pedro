@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.121</span>
+                    <span id="app-version" class="app-version-badge">v0.0.123</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -140,7 +140,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.121');
+        console.log('[Pedro] v0.0.123');
 
         let deck = [];
         let discard = [];
@@ -769,25 +769,27 @@
     }
 
 
+        function syncDebugPauseUi() {
+            const btn = document.getElementById('debug-pause-btn');
+            const dbg = document.getElementById('debug-mode');
+            if (!btn) return;
+            const paused = Boolean(
+            (typeof debugPaused !== 'undefined' && debugPaused) ||
+            globalThis.__pedroDebugPaused
+            );
+            const show = dbg ? Boolean(dbg.checked) : true;
+            btn.style.display = show ? 'inline-block' : 'none';
+            btn.classList.toggle('is-paused', paused);
+            btn.textContent = paused ? 'REANUDAR (DEBUG)' : 'PAUSA (DEBUG)';
+        }
+
     document.getElementById('debug-mode')?.addEventListener('change', () => {
         const dbg = document.getElementById('debug-mode');
         if (!dbg?.checked) {
             debugPaused = false;
             globalThis.__pedroDebugPaused = false;
         }
-        function syncDebugPauseUi() {
-        const btn = document.getElementById('debug-pause-btn');
-        const dbg = document.getElementById('debug-mode');
-        if (!btn) return;
-        const paused = Boolean(
-            (typeof debugPaused !== 'undefined' && debugPaused) ||
-            globalThis.__pedroDebugPaused
-        );
-        const show = dbg ? Boolean(dbg.checked) : true;
-        btn.style.display = show ? 'inline-block' : 'none';
-        btn.classList.toggle('is-paused', paused);
-        btn.textContent = paused ? 'REANUDAR (DEBUG)' : 'PAUSA (DEBUG)';
-    }
+
         syncDebugPauseUi();
     });
     document.getElementById('debug-pause-btn')?.addEventListener('click', () => {
