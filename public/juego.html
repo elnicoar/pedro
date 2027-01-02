@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.112</span>
+                    <span id="app-version" class="app-version-badge">v0.0.115</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.112');
+        console.log('[Pedro] v0.0.115');
 
         let deck = [];
         let discard = [];
@@ -655,7 +655,7 @@
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
         messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
-        await sleep(900);
+        await sleep(1600);
 
         const deckEl = document.getElementById('deck-card');
         const discardEl = document.getElementById('discard-card');
@@ -693,7 +693,12 @@
             tempSlot = document.createElement('div');
             tempSlot.className = 'drawn-hand-slot';
             tempSlot.innerHTML = `<div class="card ai-peeked-gray">?</div><span class="drawn-hand-label">Robada</span>`;
-            oppGrid.appendChild(tempSlot);
+            const oppHandRow = oppGrid?.parentElement;
+            if (oppHandRow && oppHandRow.classList.contains('player-hand-row')) {
+                oppHandRow.appendChild(tempSlot);
+            } else {
+                oppGrid.appendChild(tempSlot);
+            }
         }
 
         const sourceEl = fromDiscard ? discardEl : deckEl;
@@ -701,10 +706,10 @@
         await animateCardFlight(sourceEl, targetEl, {
             faceUp: fromDiscard || Boolean(debugCheckbox?.checked),
             label: (fromDiscard || Boolean(debugCheckbox?.checked)) ? card : '',
-            durationMs: 1150,
+            durationMs: 1950,
         });
         if (fromDiscard) discard.pop();
-        await sleep(750);
+        await sleep(1600);
 
         const drawnVal = getCardValue(card);
         let swapIdx = -1;
@@ -722,8 +727,8 @@
             const old = p.hand[swapIdx].card;
             const posLbl = getExcelPosLabel(swapIdx, p.hand.length);
             const slotEl = oppCards[swapIdx] || targetEl;
-            messageEl.innerHTML = `<strong>${p.name}</strong> cambia su carta <strong>${posLbl}</strong> y descarta <strong>${old}</strong> al pozo...`;
-            await animateCardFlight(slotEl, discardEl, { faceUp: true, label: old, durationMs: 1200 });
+            messageEl.innerHTML = `<strong>${p.name}</strong> cambia <strong>${posLbl}</strong> (${old}) por <strong>${card}</strong> y descarta <strong>${old}</strong> al pozo...`;
+            await animateCardFlight(slotEl, discardEl, { faceUp: true, label: old, durationMs: 1950 });
             discard.push(old);
             p.hand[swapIdx].card = card;
             p.hand[swapIdx].viewed = false;
@@ -733,18 +738,18 @@
             render();
             const updatedCards = document.querySelectorAll(`.player-opponent[data-opponent-index="${aiIdx}"].grid .card`);
             if (updatedCards[swapIdx]) {
-                updatedCards[swapIdx].classList.add('ai-move-highlight');
-                await sleep(1300);
-                updatedCards[swapIdx]?.classList.remove('ai-move-highlight');
+                updatedCards[swapIdx].classList.add('ai-peeked-gray', 'ai-move-highlight');
+                await sleep(2500);
+                updatedCards[swapIdx]?.classList.remove('ai-peeked-gray', 'ai-move-highlight');
             }
         } else {
             messageEl.innerHTML = `<strong>${p.name}</strong> descarta <strong>${card}</strong> al pozo.`;
-            await animateCardFlight(targetEl, discardEl, { faceUp: true, label: card, durationMs: 1150 });
+            await animateCardFlight(targetEl, discardEl, { faceUp: true, label: card, durationMs: 1950 });
             discard.push(card);
             lastSwapped = null;
             tempSlot?.remove();
             render();
-            await sleep(750);
+            await sleep(1600);
         }
         scheduleAiMirrorWindow();
         drawnCard = null;
