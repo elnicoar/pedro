@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.92</span>
+                    <span id="app-version" class="app-version-badge">v0.0.93</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -62,6 +62,7 @@
                     <button id="discard-btn" type="button">Descartar</button>
                     <button id="swap" type="button">Cambiar</button>
                     <button id="pedro" type="button">Cantar Pedro</button>
+                    <button id="call-mirror-btn" type="button">Cantar Espejito</button>
                     <button id="mirror-btn" type="button">Espejito</button>
                     <button id="view-scores" type="button">Ver Puntajes</button>
                     <button id="clear-log" type="button">Limpiar log</button>
@@ -138,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.92');
+        console.log('[Pedro] v0.0.93');
 
         let deck = [];
         let discard = [];
@@ -485,7 +486,28 @@
             return 2200 + Math.random() * 1400;
         }
 
+
+        let mirrorPaused = false;
+        let mirrorPauseTimer = null;
+        function setMirrorPause(paused) {
+            mirrorPaused = Boolean(paused);
+            if (mirrorPauseTimer) { clearTimeout(mirrorPauseTimer); mirrorPauseTimer = null; }
+            if (mirrorPaused && typeof aiTimer !== 'undefined' && aiTimer) {
+                clearTimeout(aiTimer);
+                aiTimer = null;
+            }
+            const callBtn = document.getElementById('call-mirror-btn');
+            if (callBtn) {
+                callBtn.classList.toggle('is-active', mirrorPaused);
+                callBtn.textContent = mirrorPaused ? 'Espejito pausado (elegí carta)' : 'Cantar Espejito';
+            }
+            if (mirrorPaused && typeof messageEl !== 'undefined' && messageEl) {
+                messageEl.innerHTML = '<strong>¡Espejito cantado!</strong> Juego pausado: elegí tu carta y tocá <strong>Espejito</strong>.';
+            }
+        }
+
         function scheduleAiMirrorWindow() {
+            if (mirrorPaused) return;
             if (!Array.isArray(players) || !players.length) return;
             const topDiscard = Array.isArray(discard) ? discard[discard.length - 1] : null;
             if (!topDiscard) return;
@@ -543,7 +565,7 @@
         async function aiTurn() {
             if (typeof roundFinished !== 'undefined' && roundFinished) return;
             if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
-            if (globalThis.__pedroBlockAiUntilUser) return;
+            if (mirrorPaused || globalThis.__pedroBlockAiUntilUser) return;
             const aiIdx = currentPlayer;
             const p = players[aiIdx];
             if (!p) return;
@@ -610,6 +632,15 @@
                 deckCount: deck.length,
                 discardTop: discard[discard.length - 1] ?? null,
             }, null, 2);
+        }
+
+
+        function getExcelPosLabel(cardIdx, handLen = 4) {
+            const cols = handLen > 4 ? 3 : 2;
+            const colIdx = cardIdx % cols;
+            const rowIdx = Math.floor(cardIdx / cols) + 1;
+            const colLetter = String.fromCharCode(65 + colIdx);
+            return `${colLetter}${rowIdx}`;
         }
 
         function render() {
@@ -721,7 +752,7 @@
                 p.hand.forEach((c, cIdx) => {
                     const row = Math.floor(cIdx / 2);
                     const col = cIdx % 2;
-                    const posLabel = POSITIONS[row]?.[col] ?? `P${cIdx + 1}`;
+                    const posLabel = getExcelPosLabel(cIdx, p.hand.length);
                     const cardDiv = document.createElement('div');
                     if (!c || !c.card) {
                         cardDiv.className = 'card empty';
@@ -937,6 +968,11 @@
             selectedCard = null;
             nextTurn();
         });
+
+        document.getElementById('call-mirror-btn')?.addEventListener('click', () => {
+            setMirrorPause(!mirrorPaused);
+        });
+
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             const srcEl = document.querySelector('#player-human .grid .card.selected')
@@ -955,6 +991,7 @@
                 discard.push(removedCard);
                 selectedCard = null;
                 if (players[0].hand.every((i) => !i || !i.card) && pedroCaller === null) pedroCaller = 0;
+                setMirrorPause(false);
                 render();
                 scheduleAiMirrorWindow();
             } else {
@@ -1329,7 +1366,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.92', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.93', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
