@@ -1115,3 +1115,23 @@ header .brand h1 {
   flex: 0 0 auto !important;
   margin-left: 0.35rem !important;
 }
+
+
+/* === v0.0.117: Grid limpio con 5 cartas y botón PAUSA en debug === */
+.player-hand-row .grid.hand-5 {
+  grid-template-columns: repeat(3, 68px) !important;
+}
+#debug-pause-btn {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #f59e0b;
+  background: #1e293b;
+  color: #fbbf24;
+  font-weight: 700;
+  cursor: pointer;
+}
+#debug-pause-btn.is-paused {
+  background: #b45309;
+  color: #fff;
+}

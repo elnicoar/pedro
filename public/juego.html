@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.115</span>
+                    <span id="app-version" class="app-version-badge">v0.0.117</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.115');
+        console.log('[Pedro] v0.0.117');
 
         let deck = [];
         let discard = [];
@@ -499,6 +499,7 @@
 
         let mirrorPaused = false;
         let mirrorPauseUntil = 0;
+        let debugPaused = false;
         let mirrorPauseTimer = null;
         let mirrorSecondsLeft = 0;
         let mirrorCountdownInterval = null;
@@ -572,7 +573,7 @@
         }
 
         function scheduleAiMirrorWindow() {
-            if (mirrorPaused || Date.now() < mirrorPauseUntil) return;
+            if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || Date.now() < mirrorPauseUntil) return;
             if (!Array.isArray(players) || !players.length) return;
             const topDiscard = Array.isArray(discard) ? discard[discard.length - 1] : null;
             if (!topDiscard) return;
@@ -648,7 +649,7 @@
     async function aiTurn() {
         if (typeof roundFinished !== 'undefined' && roundFinished) return;
         if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
-        if (mirrorPaused || globalThis.__pedroBlockAiUntilUser) return;
+        if (debugPaused || globalThis.__pedroDebugPaused || mirrorPaused || globalThis.__pedroBlockAiUntilUser) return;
         const aiIdx = currentPlayer;
         const p = players[aiIdx];
         if (!p) return;
@@ -916,6 +917,7 @@
                 if (idx > 0 && Array.isArray(p.hand) && p.hand.filter((c) => c && c.viewed).length < 2) { pickRandomAiPeeks(p); }
                 const grid = document.createElement('div');
                 grid.className = 'grid' + (p.hand.length > 4 ? ' expanded' : '');
+                if (Array.isArray(p?.hand) && p.hand.length === 5) grid.classList.add('hand-5');
                 p.hand.forEach((c, cIdx) => {
                     const row = Math.floor(cIdx / 2);
                     const col = cIdx % 2;
@@ -1234,7 +1236,7 @@
                 discard.push(removedCard);
                 selectedCard = null;
                 if (players[0].hand.every((i) => !i || !i.card) && pedroCaller === null) pedroCaller = 0;
-                setMirrorPause(false);
+                mirrorPaused = false; mirrorPauseUntil = 0; globalThis.__pedroBlockAiUntilUser = false; if (typeof clearMirrorTimers === 'function') clearMirrorTimers(); if (typeof updateMirrorButtonUi === 'function') updateMirrorButtonUi();
                 render();
                 scheduleAiMirrorWindow();
             } else {
@@ -1246,7 +1248,7 @@
                 const penCard = deck.pop();
                 if (penCard) applyPenaltyCard(players, 0, penCard);
                 selectedCard = null;
-                setMirrorPause(false);
+                mirrorPaused = false; mirrorPauseUntil = 0; globalThis.__pedroBlockAiUntilUser = false; if (typeof clearMirrorTimers === 'function') clearMirrorTimers(); if (typeof updateMirrorButtonUi === 'function') updateMirrorButtonUi();
                 render();
             }
         });
