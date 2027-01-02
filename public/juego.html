@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.100</span>
+                    <span id="app-version" class="app-version-badge">v0.0.102</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.100');
+        console.log('[Pedro] v0.0.102');
 
         let deck = [];
         let discard = [];
@@ -572,66 +572,128 @@
             }
         }
 
-        async function aiTurn() {
-            if (typeof roundFinished !== 'undefined' && roundFinished) return;
-            if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
-            if (mirrorPaused || globalThis.__pedroBlockAiUntilUser) return;
-            const aiIdx = currentPlayer;
-            const p = players[aiIdx];
-            if (!p) return;
-            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        function shouldAiTakeDiscard(topCard, difficulty, hand) {
+        if (!topCard) return false;
+        const val = getCardValue(topCard);
+        const isLow = topCard === 'Q♠' || val <= 3;
+        if (!isLow) return false;
 
-            messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
-            await sleep(1100);
+        const diff = String(difficulty || 'normal').toLowerCase();
+        const chance = diff === 'hard' ? 0.95 : diff === 'easy' ? 0.25 : 0.75;
+        if (Math.random() > chance) return false;
 
-            ensureDeckForDraw();
-            const card = deck.pop();
-            if (!card) return nextTurn();
+        return hand.some((c) => {
+            if (!c || !c.card) return false;
+            const knownVal = c.known !== null ? getCardValue(c.known) : 6;
+            return knownVal > val;
+        });
+    }
 
-            const deckEl = document.getElementById('deck-card');
-            const discardEl = document.getElementById('discard-card');
-            const oppCards = document.querySelectorAll(`.player-opponent[data-opponent-index="${aiIdx}"].grid .card`);
+    async function aiTurn() {
+        if (typeof roundFinished !== 'undefined' && roundFinished) return;
+        if (typeof currentPlayer !== 'undefined' && currentPlayer === 0) return;
+        if (mirrorPaused || globalThis.__pedroBlockAiUntilUser) return;
+        const aiIdx = currentPlayer;
+        const p = players[aiIdx];
+        if (!p) return;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-            const drawnVal = getCardValue(card);
-            let swapIdx = -1;
-            let maxVal = -1;
-            p.hand.forEach((c, idx) => {
-                if (!c || !c.card) return;
-                const val = c.known !== null ? getCardValue(c.known) : 6;
-                if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
-            });
+        messageEl.innerHTML = `<strong>${p.name}</strong> está pensando...`;
+        await sleep(900);
 
-            const oppPanel = document.querySelector(`.player-opponent[data-opponent-index="${aiIdx}"]`);
-            const anchorEl = (swapIdx > -1 ? oppCards[swapIdx] : null) || oppCards[0] || oppPanel || discardEl;
-            messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo y la lleva a su mesa...`;
-            await animateCardFlight(deckEl, anchorEl, { faceUp: false, durationMs: 1500 });
-            await sleep(850);
+        const deckEl = document.getElementById('deck-card');
+        const discardEl = document.getElementById('discard-card');
+        const topSpan = document.getElementById('discard-top');
+        const oppPanel = document.querySelector(`.player-opponent[data-opponent-index="${aiIdx}"]`);
+        const oppGrid = oppPanel?.querySelector('.grid');
+        const oppCards = oppPanel ? oppPanel.querySelectorAll('.grid .card') : [];
 
-            if (swapIdx > -1) {
-                const old = p.hand[swapIdx].card;
-                p.hand[swapIdx].card = card;
-                p.hand[swapIdx].viewed = false;
-                p.hand[swapIdx].known = card;
-                messageEl.innerHTML = `<strong>${p.name}</strong> cambia una carta de su mano y descarta <strong>${old}</strong> al pozo...`;
-                await animateCardFlight(oppCards[swapIdx] || anchorEl, discardEl, { faceUp: true, label: old, durationMs: 1500 });
-                discard.push(old);
-                lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
-                if (oppCards[swapIdx]) {
-                    oppCards[swapIdx].classList.add('ai-move-highlight');
-                    await sleep(1800);
-                    oppCards[swapIdx]?.classList.remove('ai-move-highlight');
-                }
-            } else {
-                messageEl.innerHTML = `<strong>${p.name}</strong> descarta <strong>${card}</strong> al pozo.`;
-                await animateCardFlight(anchorEl, discardEl, { faceUp: true, label: card, durationMs: 1400 });
-                discard.push(card);
-                lastSwapped = null;
-                await sleep(900);
+        const topDiscard = discard.length ? discard[discard.length - 1] : null;
+        const takeFromDiscard = shouldAiTakeDiscard(topDiscard, p.difficulty, p.hand);
+
+        let card = null;
+        let fromDiscard = false;
+        if (takeFromDiscard) {
+            card = discard[discard.length - 1];
+            fromDiscard = true;
+            const underCard = discard.length > 1 ? discard[discard.length - 2] : '';
+            if (topSpan) topSpan.textContent = underCard || 'Vacío';
+            if (discardEl) {
+                discardEl.className = underCard
+                    ? ('pile-card discard-pile' + (isRedCard(underCard) ? ' red' : ''))
+                    : 'pile-card discard-pile empty';
             }
-            scheduleAiMirrorWindow();
-            drawnCard = null;
-            nextTurn();
+            messageEl.innerHTML = `<strong>${p.name}</strong> toma <strong>${card}</strong> del pozo...`;
+        } else {
+            ensureDeckForDraw();
+            card = deck.pop();
+            if (!card) return nextTurn();
+            messageEl.innerHTML = `<strong>${p.name}</strong> roba del mazo...`;
         }
+
+        // Crear ranura temporal en la mesa del oponente (igual que la carta robada del jugador)
+        let tempSlot = null;
+        if (oppGrid) {
+            tempSlot = document.createElement('div');
+            tempSlot.className = 'drawn-hand-slot';
+            tempSlot.innerHTML = `<div class="card ai-peeked-gray">?</div><span class="drawn-hand-label">Robada</span>`;
+            oppGrid.appendChild(tempSlot);
+        }
+
+        const sourceEl = fromDiscard ? discardEl : deckEl;
+        const targetEl = tempSlot?.querySelector('.card') || oppCards[0] || oppPanel || discardEl;
+        await animateCardFlight(sourceEl, targetEl, {
+            faceUp: fromDiscard || Boolean(debugCheckbox?.checked),
+            label: (fromDiscard || Boolean(debugCheckbox?.checked)) ? card : '',
+            durationMs: 1150,
+        });
+        if (fromDiscard) discard.pop();
+        await sleep(750);
+
+        const drawnVal = getCardValue(card);
+        let swapIdx = -1;
+        let maxVal = -1;
+        p.hand.forEach((c, idx) => {
+            if (!c || !c.card) return;
+            const val = c.known !== null ? getCardValue(c.known) : 6;
+            if (val > maxVal && val > drawnVal) { maxVal = val; swapIdx = idx; }
+        });
+        if (fromDiscard && swapIdx === -1) {
+            swapIdx = p.hand.findIndex((c) => c && c.card);
+        }
+
+        if (swapIdx > -1) {
+            const old = p.hand[swapIdx].card;
+            const posLbl = getExcelPosLabel(swapIdx, p.hand.length);
+            const slotEl = oppCards[swapIdx] || targetEl;
+            messageEl.innerHTML = `<strong>${p.name}</strong> cambia su carta <strong>${posLbl}</strong> y descarta <strong>${old}</strong> al pozo...`;
+            await animateCardFlight(slotEl, discardEl, { faceUp: true, label: old, durationMs: 1200 });
+            discard.push(old);
+            p.hand[swapIdx].card = card;
+            p.hand[swapIdx].viewed = false;
+            p.hand[swapIdx].known = card;
+            lastSwapped = { player: aiIdx, pos: swapIdx, val: card };
+            tempSlot?.remove();
+            render();
+            const updatedCards = document.querySelectorAll(`.player-opponent[data-opponent-index="${aiIdx}"].grid .card`);
+            if (updatedCards[swapIdx]) {
+                updatedCards[swapIdx].classList.add('ai-move-highlight');
+                await sleep(1300);
+                updatedCards[swapIdx]?.classList.remove('ai-move-highlight');
+            }
+        } else {
+            messageEl.innerHTML = `<strong>${p.name}</strong> descarta <strong>${card}</strong> al pozo.`;
+            await animateCardFlight(targetEl, discardEl, { faceUp: true, label: card, durationMs: 1150 });
+            discard.push(card);
+            lastSwapped = null;
+            tempSlot?.remove();
+            render();
+            await sleep(750);
+        }
+        scheduleAiMirrorWindow();
+        drawnCard = null;
+        nextTurn();
+    }
 
         function syncMirrorButtonsState() {
             const hasDrawn = Boolean(typeof drawnCard !== 'undefined' && drawnCard);
