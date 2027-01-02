@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.94</span>
+                    <span id="app-version" class="app-version-badge">v0.0.95</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.94');
+        console.log('[Pedro] v0.0.95');
 
         let deck = [];
         let discard = [];
@@ -912,10 +912,16 @@
         document.getElementById('draw-discard')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (drawnCard || currentPlayer !== 0 || pendingAbility || initialPeekPhase || !discard.length) return;
-            const card = discard.pop();
+            const card = discard[discard.length - 1];
             const fromEl = document.getElementById('discard-card');
+            const topSpan = document.getElementById('discard-top');
             const playerGrid = document.querySelector('#player-human .grid');
+            if (fromEl) fromEl.style.visibility = 'hidden';
+            if (topSpan) topSpan.style.visibility = 'hidden';
             await animateCardFlight(fromEl, playerGrid || document.getElementById('actions'), { faceUp: true, label: card, durationMs: 1650 });
+            discard.pop();
+            if (fromEl) fromEl.style.visibility = '';
+            if (topSpan) topSpan.style.visibility = '';
             drawnCard = card;
             drawnFromDeck = false;
             turnActionTaken = true;
@@ -928,9 +934,11 @@
             const fromDeck = drawnFromDeck;
             const fromEl = document.getElementById('drawn-card-slot') || document.getElementById('deck-card');
             const toEl = document.getElementById('discard-card');
+            if (fromEl) fromEl.style.visibility = 'hidden';
+            await animateCardFlight(fromEl, toEl, { faceUp: true, label: card, durationMs: 1650 });
+            if (fromEl) fromEl.style.visibility = '';
             drawnCard = null;
             drawnFromDeck = false;
-            await animateCardFlight(fromEl, toEl, { faceUp: true, label: card, durationMs: 1650 });
             discard.push(card);
             lastSwapped = null;
             scheduleAiMirrorWindow();
@@ -956,17 +964,37 @@
             }
             nextTurn();
         });
-        document.getElementById('swap')?.addEventListener('click', () => {
+        document.getElementById('swap')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
             if (!drawnCard || selectedCard === null || currentPlayer !== 0) return;
             const slot = players[0].hand[selectedCard];
             if (!slot || !slot.card) return;
             const old = slot.card;
-            slot.card = drawnCard;
-            slot.known = drawnCard;
+            const incoming = drawnCard;
+            const swapIdx = selectedCard;
+            const drawnEl = document.getElementById('drawn-card-slot') || document.getElementById('deck-card');
+            const handCards = document.querySelectorAll('#player-human .grid .card');
+            const slotEl = handCards[swapIdx] || document.querySelector('#player-human .grid');
+            const discardEl = document.getElementById('discard-card');
+
+            if (drawnEl) drawnEl.style.visibility = 'hidden';
+            if (drawnEl && slotEl && typeof animateCardFlight === 'function') {
+                await animateCardFlight(drawnEl, slotEl, { faceUp: true, label: incoming, durationMs: 1100 });
+            }
+            if (slotEl) slotEl.style.visibility = 'hidden';
+            if (slotEl && discardEl && typeof animateCardFlight === 'function') {
+                await animateCardFlight(slotEl, discardEl, { faceUp: true, label: old, durationMs: 1200 });
+            }
+            if (drawnEl) drawnEl.style.visibility = '';
+            if (slotEl) slotEl.style.visibility = '';
+
+            slot.card = incoming;
+            slot.viewed = false;
+            slot.known = incoming;
             discard.push(old);
-            lastSwapped = { player: 0, pos: selectedCard, val: drawnCard };
+            lastSwapped = { player: 0, pos: swapIdx, val: incoming };
             drawnCard = null;
+            drawnFromDeck = false;
             selectedCard = null;
             nextTurn();
         });
@@ -1369,7 +1397,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.94', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.95', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
