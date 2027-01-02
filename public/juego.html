@@ -14,7 +14,7 @@
                 <span class="brand-icon" aria-hidden="true">♠</span>
                 <div class="brand-text">
                     <h1 data-i18n="appTitle">Pedro</h1>
-                    <span id="app-version" class="app-version-badge">v0.0.96</span>
+                    <span id="app-version" class="app-version-badge">v0.0.97</span>
                 </div>
             </div>
             <div class="header-actions">
@@ -139,7 +139,7 @@
         } from './js/engine.js';
         import { loadHelpRulesHtml } from './js/help.js';
         import { loadLocale, t } from './js/i18n.js';
-        console.log('[Pedro] v0.0.96');
+        console.log('[Pedro] v0.0.97');
 
         let deck = [];
         let discard = [];
@@ -411,6 +411,8 @@
             temporaryPeek = null;
             initialPeekPhase = true;
             initialPeekCount = 0;
+            mirroredCardKeys.clear();
+            if (typeof setMirrorPause === 'function') setMirrorPause(false);
             handStarted = false;
             roundFinished = false;
             if (initial) currentPlayer = 0;
@@ -488,6 +490,12 @@
             return 2200 + Math.random() * 1400;
         }
 
+
+
+        const mirroredCardKeys = new Set();
+        function mirrorCardKey(cardStr) {
+            return String(cardStr || '').trim();
+        }
 
         let mirrorPaused = false;
         let mirrorPauseTimer = null;
@@ -625,7 +633,18 @@
             nextTurn();
         }
 
+        function syncMirrorButtonsState() {
+            const hasDrawn = Boolean(typeof drawnCard !== 'undefined' && drawnCard);
+            const callBtn = document.getElementById('call-mirror-btn');
+            const mirBtn = document.getElementById('mirror-btn');
+            if (callBtn) callBtn.disabled = hasDrawn;
+            if (mirBtn) mirBtn.disabled = hasDrawn;
+            if (hasDrawn && typeof mirrorPaused !== 'undefined' && mirrorPaused && typeof setMirrorPause === 'function') {
+                setMirrorPause(false);
+            }
+        }
         function renderStateInspector() {
+            syncMirrorButtonsState();
             const el = document.getElementById('state-inspector');
             if (!el) return;
             if (!debugCheckbox.checked) { el.style.display = 'none'; return; }
@@ -1008,24 +1027,39 @@
         });
 
         document.getElementById('call-mirror-btn')?.addEventListener('click', () => {
+            if (drawnCard) return;
             setMirrorPause(!mirrorPaused);
         });
 
         document.getElementById('mirror-btn')?.addEventListener('click', async () => {
             globalThis.__pedroBlockAiUntilUser = false; globalThis.__pedroHoldAiUntil = 0;
-            if (selectedCard === null || pendingAbility) return;
+            if (drawnCard || selectedCard === null || pendingAbility) return;
             const topDiscard = discard[discard.length - 1];
             const ownObj = players[0]?.hand?.[selectedCard];
             if (!ownObj || !ownObj.card || !topDiscard) return;
+
+            const ownKey = mirrorCardKey(ownObj.card);
+            const topKey = mirrorCardKey(topDiscard);
+            if (mirroredCardKeys.has(ownKey) || mirroredCardKeys.has(topKey)) {
+                messageEl.innerHTML = '<strong>Espejito no permitido:</strong> esa carta ya participó en un espejito.';
+                return;
+            }
+
             const srcEl = document.querySelector(`#player-human .grid .card[data-card-index="${selectedCard}"]`)
                 || document.querySelectorAll('#player-human .grid .card')[selectedCard]
                 || document.querySelector('#player-human .grid .card.selected');
             const dstEl = document.getElementById('discard-card');
+            if (srcEl) {
+                srcEl.style.visibility = 'hidden';
+                srcEl.style.opacity = '0';
+            }
             if (srcEl && dstEl && typeof animateCardFlight === 'function') {
                 await animateCardFlight(srcEl, dstEl, { faceUp: true, label: ownObj.card, durationMs: 900 });
             }
             if (cardsMatchRank(ownObj.card, topDiscard)) {
                 const removedCard = ownObj.card;
+                mirroredCardKeys.add(mirrorCardKey(removedCard));
+                mirroredCardKeys.add(mirrorCardKey(topDiscard));
                 players[0].hand[selectedCard] = null;
                 discard.push(removedCard);
                 selectedCard = null;
@@ -1034,10 +1068,15 @@
                 render();
                 scheduleAiMirrorWindow();
             } else {
+                if (srcEl) {
+                    srcEl.style.visibility = '';
+                    srcEl.style.opacity = '';
+                }
                 ensureDeckForDraw();
                 const penCard = deck.pop();
                 if (penCard) applyPenaltyCard(players, 0, penCard);
                 selectedCard = null;
+                setMirrorPause(false);
                 render();
             }
         });
@@ -1405,7 +1444,7 @@
         document.getElementById('copy-debug-btn')?.addEventListener('click', async () => {
             const payload = typeof window.__pedroDebug === 'function'
                 ? JSON.stringify(window.__pedroDebug(), null, 2)
-                : JSON.stringify({ version: '0.0.96', msg: messageEl?.innerText || '' }, null, 2);
+                : JSON.stringify({ version: '0.0.97', msg: messageEl?.innerText || '' }, null, 2);
             const ok = await copyTextSafe(payload);
             const btn = document.getElementById('copy-debug-btn');
             if (btn) {
